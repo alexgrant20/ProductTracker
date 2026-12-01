@@ -1,0 +1,29 @@
+@import 'tailwindcss';
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+
+@theme {
+    --font-sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+
+/* shared form control look */
+@utility field {
+    @apply w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20;
+}
+
+@utility btn {
+    @apply inline-flex items-center justify-center gap-1 rounded-lg px-3 py-2 text-sm font-medium transition active:scale-95 disabled:opacity-50;
+}
+
+@utility chip {
+    @apply rounded-full border border-slate-300 bg-white px-3 py-1 text-sm whitespace-nowrap text-slate-600;
+}
+
+@utility chip-on {
+    @apply border-emerald-700 bg-emerald-700 text-white;
+}
+
+@utility card {
+    @apply rounded-xl border border-slate-200 bg-white p-4;
+}
