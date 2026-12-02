@@ -70,19 +70,16 @@
             More
         </button>
         <template x-if="more">
-            <div class="fixed inset-0 flex items-end bg-ink/40" x-on:click.self="more = false" x-on:keydown.escape.window="more = false">
-                <div id="mobile-more" role="dialog" aria-modal="true" aria-label="More navigation" x-trap.inert.noscroll="more" class="w-full space-y-2 rounded-t-[26px] bg-surface p-4 pb-[max(1.5rem,env(safe-area-inset-bottom))] shadow-[0_-10px_30px_rgba(30,42,28,.18)]">
-                    <div class="mx-auto mb-3 h-1 w-9 rounded-full bg-line"></div>
-                    @foreach (array_slice($nav, 4) as $item)
-                        <x-button :href="route($item['route'], absolute: false)" wire:navigate x-on:click="more = false" :icon="$item['icon']" class="w-full justify-start">{{ $item['label'] }}</x-button>
-                    @endforeach
-                    <form method="POST" action="{{ route('logout', absolute: false) }}">
-                        @csrf
-                        <x-button type="submit" icon="logout" class="w-full justify-start">Sign out</x-button>
-                    </form>
-                    <x-button variant="ghost" class="w-full" x-on:click="more = false">Close</x-button>
-                </div>
-            </div>
+            <x-sheet mode="dock" id="mobile-more" open="more" close="more = false" aria-label="More navigation">
+                @foreach (array_slice($nav, 4) as $item)
+                    <x-button :href="route($item['route'], absolute: false)" wire:navigate x-on:click="more = false" :icon="$item['icon']" class="w-full justify-start">{{ $item['label'] }}</x-button>
+                @endforeach
+                <form method="POST" action="{{ route('logout', absolute: false) }}">
+                    @csrf
+                    <x-button type="submit" icon="logout" class="w-full justify-start">Sign out</x-button>
+                </form>
+                <x-button variant="ghost" class="w-full" x-on:click="more = false">Close</x-button>
+            </x-sheet>
         </template>
     </nav>
 @endauth

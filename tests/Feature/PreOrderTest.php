@@ -216,11 +216,16 @@ class PreOrderTest extends TestCase
         $this->actingAs(User::factory()->create());
         $product = $this->product();
 
-        Livewire::test('pages::cashier')
+        $cashier = Livewire::test('pages::cashier')
             ->set('mode', 'pre-order')
-            ->call('add', $product->product_id)
-            ->call('save')
-            ->assertHasErrors('customerId')
-            ->assertSeeHtml('cartOpen: true');
+            ->call('add', $product->product_id);
+
+        for ($attempt = 0; $attempt < 2; $attempt++) {
+            $cashier->call('save')
+                ->assertHasErrors('customerId')
+                ->assertSeeHtml('wire:submit="save"')
+                ->assertSeeHtml('x-init="$wire.$interceptMessage(\'save\'')
+                ->assertSeeHtml('onMorphed(() => { if ($wire.$errors.any()) cartOpen = true })');
+        }
     }
 }

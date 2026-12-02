@@ -313,10 +313,8 @@ new #[Title('Cashier')] class extends Component
 ?>
 
 <div class="grid min-w-0 gap-3.5 pb-20 lg:grid-cols-[minmax(0,1fr)_290px] lg:items-start lg:pb-0"
-     x-data="{ cartOpen: @js($errors->any()), desktopCart: window.matchMedia('(min-width: 64rem)').matches }"
-     x-init="$wire.$interceptMessage('save', ({ onSuccess }) => onSuccess(({ onMorphed }) => onMorphed(() => { if ($wire.$errors.any()) cartOpen = true })))"
-     x-on:resize.window="desktopCart = window.matchMedia('(min-width: 64rem)').matches"
-     x-on:keydown.escape.window="if (!desktopCart) cartOpen = false">
+     x-data="{ cartOpen: false }"
+     x-init="$wire.$interceptMessage('save', ({ onSuccess }) => onSuccess(({ onMorphed }) => onMorphed(() => { if ($wire.$errors.any()) cartOpen = true })))">
     <x-panel class="space-y-4">
         <x-page-header :title="$editing ? 'Edit pre-order #'.$editing->id : 'Cashier'">
             @unless ($editing)
@@ -364,13 +362,8 @@ new #[Title('Cashier')] class extends Component
         </div>
     </x-panel>
 
-    <div x-cloak x-show="cartOpen && !desktopCart" x-on:click="cartOpen = false"
-         class="fixed inset-0 z-30 bg-ink/40 lg:hidden print:hidden" aria-hidden="true"></div>
-    <form id="cart" wire:submit="save" x-cloak x-show="cartOpen || desktopCart"
-          x-trap.inert.noscroll="cartOpen && !desktopCart && !$wire.pickerProductId"
-          x-bind:role="desktopCart ? null : 'dialog'" x-bind:aria-modal="desktopCart ? null : 'true'" aria-labelledby="cart-title"
-          class="fixed inset-x-0 bottom-0 z-30 max-h-[90dvh] min-w-0 space-y-3 overflow-y-auto rounded-t-[26px] bg-surface p-4 pb-[max(1rem,env(safe-area-inset-bottom))] ring-1 ring-line max-lg:shadow-[0_-10px_30px_rgba(30,42,28,.18)] lg:sticky lg:top-3.5 lg:z-auto lg:max-h-[calc(100dvh-1.75rem)] lg:rounded-2xl print:hidden">
-        <div class="mx-auto h-1 w-9 rounded-full bg-line lg:hidden" aria-hidden="true"></div>
+    <x-sheet mode="sticky" id="cart" open="cartOpen" close="cartOpen = false" trap-unless="$wire.pickerProductId"
+        wire:submit="save" aria-labelledby="cart-title">
         <div class="flex items-center justify-between gap-2">
             <h2 id="cart-title" class="font-extrabold">Current order</h2>
             <x-button size="icon" variant="ghost" icon="close" aria-label="Close cart" x-on:click="cartOpen = false" class="lg:hidden" />
@@ -449,7 +442,7 @@ new #[Title('Cashier')] class extends Component
             <span wire:loading.remove wire:target="save">{{ $preOrderMode ? 'Save pre-order' : 'Pay '.idr($total) }}</span>
             <span wire:loading wire:target="save">Saving…</span>
         </x-button>
-    </form>
+    </x-sheet>
 
     @if ($cart)
         @php($itemCount = array_sum(array_column($cart, 'qty')))
