@@ -1,8 +1,13 @@
-@props(['label', 'value', 'icon' => null, 'tone' => 'default', 'href' => null])
+@props(['label', 'value', 'icon' => null, 'tone' => 'default', 'tint' => 'sprout', 'href' => null])
 
 @php
     $tag = $href === null ? 'div' : 'a';
     $hero = $tone === 'hero';
+    $tile = $hero ? 'bg-leaf text-ink' : match ($tint) {
+        'wheat' => 'bg-wheat text-wheat-ink',
+        'berry' => 'bg-berry text-berry-ink',
+        default => 'bg-sprout text-moss',
+    };
 @endphp
 
 <{{ $tag }} {{ $attributes->class([
@@ -12,7 +17,7 @@
     'focus-ring' => $href !== null,
 ])->merge($href === null ? [] : ['href' => $href, 'wire:navigate' => true]) }}>
     @if ($icon)
-        <span @class(['grid size-[42px] shrink-0 place-items-center rounded-xl', 'bg-leaf text-ink' => $hero, 'bg-wheat text-wheat-ink' => $icon === 'wallet', 'bg-sprout text-moss' => ! $hero && $icon !== 'wallet'])>
+        <span class="grid size-[42px] shrink-0 place-items-center rounded-xl {{ $tile }}">
             <x-icon :name="$icon" class="size-5" />
         </span>
     @endif

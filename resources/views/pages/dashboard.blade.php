@@ -110,8 +110,8 @@ new #[Title('Dashboard')] class extends Component
         <h2 class="text-sm font-extrabold">Right now</h2>
         <div class="grid gap-3 sm:grid-cols-[1.2fr_1fr_1fr]">
             <x-stat label="Pickups today" :value="$pickupsToday.' orders'" icon="bag" tone="hero" :href="route('pre-orders', absolute: false)" />
-            <x-stat label="Deposits held" :value="idr($depositsHeld)" icon="wallet" />
-            <x-stat label="Unpaid" :value="idr($unpaid)" icon="clock" :href="route('sales', ['unpaid' => 1], absolute: false)" />
+            <x-stat label="Deposits held" :value="idr($depositsHeld)" icon="wallet" tint="wheat" />
+            <x-stat label="Unpaid" :value="idr($unpaid)" icon="clock" tint="sprout" :href="route('sales', ['unpaid' => 1], absolute: false)" />
         </div>
     </section>
 
