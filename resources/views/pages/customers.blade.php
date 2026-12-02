@@ -71,41 +71,39 @@ new #[Title('Customers')] class extends Component
 };
 ?>
 
-<div class="space-y-4">
-    <div class="flex flex-wrap items-center justify-between gap-2">
-        <h1 class="text-2xl font-bold">Customers</h1>
-        <button wire:click="create" class="btn bg-emerald-700 text-white">+ Customer</button>
-    </div>
-    <input type="search" wire:model.live.debounce.250ms="search" class="field" placeholder="Search name or phone" aria-label="Search customers">
-    @error('customer') <p class="text-sm text-rose-700">{{ $message }}</p> @enderror
+<x-panel class="space-y-4">
+    <x-page-header title="Customers">
+        <x-button variant="primary" wire:click="create">+ Customer</x-button>
+    </x-page-header>
+    <x-input type="search" wire:model.live.debounce.250ms="search" placeholder="Search name or phone" aria-label="Search customers" />
+    @error('customer') <x-card role="alert" class="!bg-berry text-sm text-berry-ink">{{ $message }}</x-card> @enderror
 
-    <div class="card divide-y divide-slate-100 p-0" wire:loading.class="opacity-50">
+    <x-card class="divide-y divide-line !p-0" wire:loading.class="opacity-50">
         @forelse ($customers as $customer)
             @php $hasHistory = isset($orders[$customer->id]) || isset($sales[$customer->id]); @endphp
             <div wire:key="customer-{{ $customer->id }}" class="flex flex-wrap items-center justify-between gap-3 p-4">
-                <div>
-                    <a href="{{ route('customers.show', $customer, absolute: false) }}" wire:navigate class="font-semibold text-emerald-700 underline">{{ $customer->name }}</a>
-                    @if ($customer->phone) <p class="text-sm text-slate-600">{{ $customer->phone }}</p> @endif
-                    <p class="text-sm text-slate-600">{{ $orders[$customer->id]->open_count ?? 0 }} open {{ \Illuminate\Support\Str::plural("pre-order", $orders[$customer->id]->open_count ?? 0) }} · <strong>Unpaid {{ idr($sales[$customer->id]->balance ?? 0) }}</strong></p>
+                <div class="min-w-0 flex-1 break-words">
+                    <a href="{{ route('customers.show', $customer, absolute: false) }}" wire:navigate class="font-semibold text-moss underline">{{ $customer->name }}</a>
+                    @if ($customer->phone) <p class="text-sm text-muted">{{ $customer->phone }}</p> @endif
+                    <p class="text-sm text-muted">{{ $orders[$customer->id]->open_count ?? 0 }} open {{ \Illuminate\Support\Str::plural("pre-order", $orders[$customer->id]->open_count ?? 0) }} · <strong>Unpaid {{ idr($sales[$customer->id]->balance ?? 0) }}</strong></p>
                 </div>
                 <div class="flex flex-wrap items-center gap-2">
-                    <button wire:click="edit({{ $customer->id }})" class="btn border border-slate-200">Edit</button>
-                    <button wire:click="delete({{ $customer->id }})" wire:confirm="Delete this customer?" @disabled($hasHistory)
-                        class="btn text-rose-700 disabled:text-slate-500" @if ($hasHistory) aria-describedby="reason-{{ $customer->id }}" @endif>Delete</button>
-                    @if ($hasHistory)<span id="reason-{{ $customer->id }}" class="text-xs text-slate-600">Has pre-orders or sales</span>@endif
+                    <x-button wire:click="edit({{ $customer->id }})">Edit</x-button>
+                    <x-button variant="danger" wire:click="delete({{ $customer->id }})" wire:confirm="Delete this customer?" :disabled="$hasHistory" :aria-describedby="$hasHistory ? 'reason-'.$customer->id : null">Delete</x-button>
+                    @if ($hasHistory)<span id="reason-{{ $customer->id }}" class="text-xs text-muted">Has pre-orders or sales</span>@endif
                 </div>
             </div>
         @empty
-            <p class="p-6 text-sm text-slate-600">{{ $search === '' ? 'No customers yet.' : 'No matching customers.' }}</p>
+            <x-empty-state :message="$search === '' ? 'No customers yet.' : 'No matching customers.'" />
         @endforelse
-    </div>
+    </x-card>
 
     @if ($showForm)
         <x-shop-dialog close="closeForm" action="save" :title="$editId ? 'Edit customer' : 'New customer'" confirm="Save">
-            <label class="block text-sm">Name<input type="text" wire:model="name" class="field" maxlength="255"></label>
-            @error('name') <p class="text-sm text-rose-700">{{ $message }}</p> @enderror
-            <label class="block text-sm">Phone (optional)<input type="tel" wire:model="phone" class="field" maxlength="255"></label>
-            @error('phone') <p class="text-sm text-rose-700">{{ $message }}</p> @enderror
+            <x-input label="Name" type="text" wire:model="name" maxlength="255" />
+            @error('name') <p class="text-sm text-berry-ink">{{ $message }}</p> @enderror
+            <x-input label="Phone (optional)" type="tel" wire:model="phone" maxlength="255" />
+            @error('phone') <p class="text-sm text-berry-ink">{{ $message }}</p> @enderror
         </x-shop-dialog>
     @endif
-</div>
+</x-panel>

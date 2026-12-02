@@ -32,50 +32,54 @@ new #[Title('Customer')] class extends Component
 };
 ?>
 
-<div class="space-y-4">
-    <a href="{{ route('customers', absolute: false) }}" wire:navigate class="text-sm text-emerald-700 underline">Customers</a>
-    <header class="card space-y-1">
-        <h1 class="text-2xl font-bold">{{ $customer->name }}</h1>
+<x-panel class="space-y-4">
+    <x-page-header :title="$customer->name">
+        <x-button :href="route('customers', absolute: false)" wire:navigate>Customers</x-button>
+    </x-page-header>
+    <x-card class="space-y-2 break-words">
         @if ($whatsapp)
-            <a href="https://wa.me/{{ $whatsapp }}" target="_blank" rel="noopener" aria-label="Message {{ $customer->name }} on WhatsApp" class="text-emerald-700 underline">{{ $customer->phone }}</a>
+            <a href="https://wa.me/{{ $whatsapp }}" target="_blank" rel="noopener" aria-label="Message {{ $customer->name }} on WhatsApp" class="text-moss underline">{{ $customer->phone }}</a>
         @elseif ($customer->phone)
             <p>{{ $customer->phone }}</p>
         @endif
-        <p class="font-semibold">Total unpaid {{ idr($totalUnpaid) }}</p>
-    </header>
+        <p class="font-extrabold">Total unpaid {{ idr($totalUnpaid) }}</p>
+    </x-card>
 
-    <section class="card space-y-3">
-        <h2 class="font-semibold">Open pre-orders</h2>
+    <x-card class="space-y-3">
+        <h2 class="font-extrabold">Open pre-orders</h2>
         @forelse ($openOrders as $order)
-            <div class="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-2">
-                <x-pre-order-summary :order="$order" />
-                <a href="{{ route('pre-orders.show', $order, absolute: false) }}" wire:navigate class="btn border border-slate-200">Slip</a>
+            <div class="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-2">
+                <div class="min-w-0 space-y-1">
+                    <x-pill tone="sprout">Open</x-pill>
+                    <x-pre-order-summary :order="$order" />
+                </div>
+                <x-button :href="route('pre-orders.show', $order, absolute: false)" wire:navigate>Slip</x-button>
             </div>
         @empty
-            <p class="text-sm text-slate-600">No open pre-orders.</p>
+            <x-empty-state message="No open pre-orders." />
         @endforelse
-    </section>
+    </x-card>
 
     @foreach (['Unpaid sales' => $unpaidSales, 'Recent sales' => $recentSales] as $heading => $sales)
-        <section class="card space-y-3" wire:key="{{ $heading }}">
-            <h2 class="font-semibold">{{ $heading }}</h2>
+        <x-card class="space-y-3" wire:key="{{ $heading }}">
+            <h2 class="font-extrabold">{{ $heading }}</h2>
             @forelse ($sales as $sale)
-                <div class="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-2">
+                <div class="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-2">
                     <p class="text-sm">{{ $sale->sold_at->format('d M Y H:i') }} · {{ idr($sale->total) }}
-                        @if ($sale->settled_at === null)<strong class="text-amber-800"> · {{ idr($sale->balance_due) }} due</strong>@endif
+                        @if ($sale->settled_at === null)<x-pill tone="berry">Unpaid · {{ idr($sale->balance_due) }} due</x-pill>@endif
                     </p>
                     <div class="flex gap-1">
                         @if ($heading === 'Unpaid sales')
-                            <button wire:click="openSettlement({{ $sale->id }})" class="btn bg-emerald-700 text-white">Settle</button>
+                            <x-button variant="primary" wire:click="openSettlement({{ $sale->id }})">Settle</x-button>
                         @endif
-                        <a href="{{ route('sales.show', $sale, absolute: false) }}" wire:navigate class="btn border border-slate-200">Receipt</a>
+                        <x-button :href="route('sales.show', $sale, absolute: false)" wire:navigate>Receipt</x-button>
                     </div>
                 </div>
             @empty
-                <p class="text-sm text-slate-600">No {{ strtolower($heading) }}.</p>
+                <x-empty-state :message="'No '.strtolower($heading).'.'" />
             @endforelse
-        </section>
+        </x-card>
     @endforeach
 
     <x-settlement-dialog :sale="$this->settlementSale()" :method="$settlementMethod" />
-</div>
+</x-panel>

@@ -43,28 +43,23 @@ new #[Title('Sign in')] class extends Component
 };
 ?>
 
-<div class="flex min-h-[80vh] items-center justify-center">
-    <form wire:submit="login" class="card w-full max-w-sm space-y-4 p-6">
-        <div>
-            <h1 class="text-xl font-bold text-emerald-700">GraciaBakeHouse</h1>
-            <p class="text-sm text-slate-500">Sign in to record sales.</p>
-        </div>
-        <label class="block space-y-1">
-            <span class="text-sm font-medium">Email</span>
-            <input wire:model="email" type="email" autocomplete="username" class="field" autofocus>
-            @error('email') <span class="text-sm text-rose-600">{{ $message }}</span> @enderror
-        </label>
-        <label class="block space-y-1">
-            <span class="text-sm font-medium">Password</span>
-            <input wire:model="password" type="password" autocomplete="current-password" class="field">
-            @error('password') <span class="text-sm text-rose-600">{{ $message }}</span> @enderror
-        </label>
-        <label class="flex items-center gap-2 text-sm">
-            <input wire:model="remember" type="checkbox" class="rounded"> Remember me
-        </label>
-        <button class="btn w-full bg-emerald-700 py-2.5 text-white hover:bg-emerald-800">
-            <span wire:loading.remove wire:target="login">Sign in</span>
-            <span wire:loading wire:target="login">Signing in…</span>
-        </button>
-    </form>
+<div class="grid min-h-[calc(100dvh-1.75rem)] place-items-center">
+    <x-card class="w-full max-w-sm !p-6">
+        <form wire:submit="login" class="space-y-4">
+            <x-page-header title="GraciaBakeHouse" :date="false" />
+            <span class="grid size-12 place-items-center rounded-xl bg-leaf text-xl font-extrabold text-ink" aria-hidden="true">G</span>
+            <p class="text-sm text-muted">Sign in to record sales.</p>
+            <x-input label="Email" wire:model="email" type="email" autocomplete="username" autofocus />
+            @error('email') <p class="text-sm text-berry-ink">{{ $message }}</p> @enderror
+            <x-input label="Password" wire:model="password" type="password" autocomplete="current-password" />
+            @error('password') <p class="text-sm text-berry-ink">{{ $message }}</p> @enderror
+            <label class="flex items-center gap-2 text-sm">
+                <input wire:model="remember" type="checkbox" class="size-4 rounded accent-moss focus-visible:outline-moss"> Remember me
+            </label>
+            <x-button type="submit" variant="primary" class="w-full">
+                <span wire:loading.remove wire:target="login">Sign in</span>
+                <span wire:loading wire:target="login">Signing in…</span>
+            </x-button>
+        </form>
+    </x-card>
 </div>

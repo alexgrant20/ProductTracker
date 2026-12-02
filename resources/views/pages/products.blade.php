@@ -138,37 +138,36 @@ new #[Title('Products')] class extends Component
 };
 ?>
 
-<div class="space-y-4">
+<x-panel class="space-y-4">
+    <x-page-header title="Products">
+        <x-button variant="primary" wire:click="create">+ New product</x-button>
+    </x-page-header>
     <x-product-tabs />
-    <div class="flex items-center justify-between gap-3">
-        <h1 class="text-2xl font-bold">Products</h1>
-        <button wire:click="create" class="btn bg-emerald-700 text-white hover:bg-emerald-800">+ New product</button>
-    </div>
 
     <div class="flex flex-wrap gap-2 sm:flex-nowrap">
-        <input wire:model.live.debounce.250ms="search" type="search" placeholder="Search products…" class="field">
-        <select wire:model.live="filterCategory" class="field w-auto" aria-label="Category">
+        <x-input wire:model.live.debounce.250ms="search" type="search" placeholder="Search products…" aria-label="Search products" />
+        <x-select wire:model.live="filterCategory" class="!w-auto" aria-label="Category">
             <option value="">All categories</option>
             @foreach ($categories as $c)
                 <option>{{ $c }}</option>
             @endforeach
-        </select>
+        </x-select>
     </div>
 
-    <div class="card divide-y divide-slate-100 p-0">
+    <x-card class="divide-y divide-line !p-0">
         @forelse ($products as $p)
             <div class="flex flex-wrap items-center gap-x-4 gap-y-2 p-4" wire:key="p-{{ $p->id }}">
-                <div class="min-w-0 flex-1 basis-40">
-                    <div class="truncate font-medium">{{ $p->name }}</div>
-                    <div class="text-xs text-slate-400">{{ $p->category ?: 'Uncategorized' }}</div>
+                <x-product-thumb :name="$p->name" :category="$p->category" size="sm" />
+                <div class="min-w-0 flex-1 basis-36">
+                    <div class="break-words font-extrabold [overflow-wrap:anywhere]">{{ $p->name }}</div>
+                    <div class="text-xs text-muted">{{ $p->category ?: 'Uncategorized' }}</div>
                 </div>
                 <div class="flex min-w-0 flex-wrap gap-1">
                     @foreach ($p->optionGroups as $group)
-                        <span class="chip max-w-full break-all whitespace-normal">{{ $group->name }}</span>
+                        <x-pill>{{ $group->name }}</x-pill>
                     @endforeach
-                    <button wire:click="edit({{ $p->id }})" class="btn border border-slate-200 py-1">Edit</button>
-                    <button wire:click="delete({{ $p->id }})" wire:confirm="Delete {{ $p->name }}? Past sales will be kept."
-                            class="btn py-1 text-rose-600 hover:bg-rose-50">Delete</button>
+                    <x-button size="sm" wire:click="edit({{ $p->id }})">Edit</x-button>
+                    <x-button variant="danger" size="sm" wire:click="delete({{ $p->id }})" wire:confirm="Delete {{ $p->name }}? Past sales will be kept.">Delete</x-button>
                 </div>
                 @foreach ($p->variants as $variant)
                     <div @class(['flex min-w-0 flex-wrap items-center gap-2 text-sm', 'w-full' => $variant->name !== null]) wire:key="variant-{{ $variant->id }}">
@@ -176,61 +175,57 @@ new #[Title('Products')] class extends Component
                             <span class="min-w-0 flex-1 break-all font-medium">{{ $variant->name }}</span>
                         @endif
                         <b>{{ idr($variant->price) }}</b>
-                        <span class="text-xs text-slate-500">Cost {{ idr($variant->cost_price) }}</span>
+                        <span class="text-xs text-muted">Cost {{ idr($variant->cost_price) }}</span>
                         <x-stock-badge :stock="$variant->stock">Stock {{ $variant->stock }}</x-stock-badge>
-                        <button wire:click="openStock({{ $variant->id }})" class="btn border border-emerald-600 py-1 text-emerald-700">+ Stock</button>
+                        <x-button variant="secondary" size="sm" wire:click="openStock({{ $variant->id }})" class="!text-moss">+ Stock</x-button>
                     </div>
                 @endforeach
             </div>
         @empty
-            <p class="p-8 text-center text-sm text-slate-400">No products yet.</p>
+            <x-empty-state message="No products yet." />
         @endforelse
-    </div>
+    </x-card>
 
     {{-- add/edit modal (bottom sheet on mobile) --}}
     @if ($showForm)
-        <div class="fixed inset-0 z-30 flex items-end justify-center bg-slate-900/40 md:items-center" wire:click.self="$set('showForm', false)">
-            <form wire:submit="save" class="max-h-[90dvh] w-full max-w-md space-y-3 overflow-y-auto rounded-t-2xl bg-white p-5 md:rounded-2xl">
-                <h2 class="text-lg font-semibold">{{ $editId ? 'Edit product' : 'New product' }}</h2>
+        <div class="fixed inset-0 z-30 flex items-end justify-center bg-ink/40 md:items-center" wire:click.self="$set('showForm', false)">
+            <form wire:submit="save" class="max-h-[90dvh] w-full max-w-md space-y-3 overflow-y-auto rounded-t-[26px] bg-surface p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-[0_-10px_30px_rgba(30,42,28,.18)] md:rounded-2xl">
+                <div class="mx-auto h-1 w-9 rounded-full bg-line md:hidden" aria-hidden="true"></div>
+                <h2 class="text-lg font-extrabold">{{ $editId ? 'Edit product' : 'New product' }}</h2>
                 @foreach ([['name', 'Name', 'text'], ['category', 'Category', 'text']] as [$field, $label, $type])
-                    <label class="block space-y-1">
-                        <span class="text-sm font-medium">{{ $label }}</span>
-                        <input type="{{ $type }}" wire:model="{{ $field }}" @if ($type === 'number') min="0" inputmode="numeric" @endif
-                               @if ($field === 'category') list="categories" @endif class="field">
-                        @error($field) <span class="text-sm text-rose-600">{{ $message }}</span> @enderror
-                    </label>
+                    <x-input :label="$label" :type="$type" wire:model="{{ $field }}" :min="$type === 'number' ? 0 : null"
+                        :inputmode="$type === 'number' ? 'numeric' : null" :list="$field === 'category' ? 'categories' : null" />
+                    @error($field) <span class="text-sm text-berry-ink">{{ $message }}</span> @enderror
                 @endforeach
                 <fieldset class="space-y-2">
                     <legend class="font-semibold">Variants</legend>
                     @foreach ($variants as $index => $variant)
                         <div class="grid grid-cols-2 gap-2" wire:key="size-form-{{ $index }}">
                             @foreach (['name' => 'Size name', 'price' => 'Price (Rp)', 'cost_price' => 'Cost (Rp)', 'stock' => 'Stock'] as $field => $label)
-                                <label class="min-w-0 text-sm">{{ $label }}
-                                    <input type="{{ $field === 'name' ? 'text' : 'number' }}" min="0" wire:model="variants.{{ $index }}.{{ $field }}" class="field">
-                                </label>
+                                <x-input :label="$label" type="{{ $field === 'name' ? 'text' : 'number' }}" min="0" wire:model="variants.{{ $index }}.{{ $field }}" />
                             @endforeach
-                            <button type="button" wire:click="removeSize({{ $index }})" class="btn border border-slate-200" @disabled(count($variants) < 2)>Remove size</button>
+                            <x-button type="button" wire:click="removeSize({{ $index }})" :disabled="count($variants) < 2">Remove size</x-button>
                         </div>
                     @endforeach
-                    <button type="button" wire:click="addSize" class="btn border border-slate-200">+ Add size</button>
+                    <x-button type="button" wire:click="addSize">+ Add size</x-button>
                 </fieldset>
                 <fieldset class="space-y-1">
                     <legend class="font-semibold">Option groups</legend>
                     @foreach ($groups as $group)
                         <label class="flex items-start gap-2 break-all text-sm">
-                            <input type="checkbox" wire:model="optionGroups" value="{{ $group->id }}"> {{ $group->name }}
+                            <input type="checkbox" class="size-4 shrink-0 accent-moss focus-visible:outline-moss" wire:model="optionGroups" value="{{ $group->id }}"> {{ $group->name }}
                         </label>
                     @endforeach
                 </fieldset>
                 @foreach ($errors->all() as $error)
-                    <p class="text-sm text-rose-600">{{ $error }}</p>
+                    <p class="text-sm text-berry-ink">{{ $error }}</p>
                 @endforeach
                 <datalist id="categories">
                     @foreach ($categories as $c) <option value="{{ $c }}"> @endforeach
                 </datalist>
                 <div class="flex justify-end gap-2 pt-2">
-                    <button type="button" wire:click="$set('showForm', false)" class="btn border border-slate-200">Cancel</button>
-                    <button class="btn bg-emerald-700 text-white hover:bg-emerald-800">Save</button>
+                    <x-button type="button" wire:click="$set('showForm', false)">Cancel</x-button>
+                    <x-button type="submit" variant="primary">Save</x-button>
                 </div>
             </form>
         </div>
@@ -238,17 +233,18 @@ new #[Title('Products')] class extends Component
 
     {{-- add stock modal --}}
     @if ($stockProduct)
-        <div class="fixed inset-0 z-30 flex items-end justify-center bg-slate-900/40 md:items-center" wire:click.self="$set('stockId', null)">
-            <form wire:submit="addStock" class="w-full max-w-sm space-y-3 rounded-t-2xl bg-white p-5 md:rounded-2xl">
-                <h2 class="text-lg font-semibold">Add stock</h2>
-                <p class="text-sm text-slate-500">{{ $stockProduct->label }} · current stock <b>{{ $stockProduct->stock }}</b></p>
-                <input type="number" wire:model="addQty" min="1" inputmode="numeric" placeholder="Quantity to add" class="field" autofocus>
-                @error('addQty') <span class="text-sm text-rose-600">{{ $message }}</span> @enderror
+        <div class="fixed inset-0 z-30 flex items-end justify-center bg-ink/40 md:items-center" wire:click.self="$set('stockId', null)">
+            <form wire:submit="addStock" class="w-full max-w-sm space-y-3 rounded-t-[26px] bg-surface p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-[0_-10px_30px_rgba(30,42,28,.18)] md:rounded-2xl">
+                <div class="mx-auto h-1 w-9 rounded-full bg-line md:hidden" aria-hidden="true"></div>
+                <h2 class="text-lg font-extrabold">Add stock</h2>
+                <p class="text-sm text-muted">{{ $stockProduct->label }} · current stock <b>{{ $stockProduct->stock }}</b></p>
+                <x-input type="number" wire:model="addQty" min="1" inputmode="numeric" placeholder="Quantity to add" autofocus />
+                @error('addQty') <span class="text-sm text-berry-ink">{{ $message }}</span> @enderror
                 <div class="flex justify-end gap-2">
-                    <button type="button" wire:click="$set('stockId', null)" class="btn border border-slate-200">Cancel</button>
-                    <button class="btn bg-emerald-700 text-white hover:bg-emerald-800">Add</button>
+                    <x-button type="button" wire:click="$set('stockId', null)">Cancel</x-button>
+                    <x-button type="submit" variant="primary">Add</x-button>
                 </div>
             </form>
         </div>
     @endif
-</div>
+</x-panel>

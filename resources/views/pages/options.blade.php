@@ -101,59 +101,59 @@ new #[Title('Option groups')] class extends Component
 };
 ?>
 
-<div class="space-y-4">
+<x-panel class="space-y-4">
+    <x-page-header title="Option groups">
+        <x-button variant="primary" wire:click="open">+ New group</x-button>
+    </x-page-header>
     <x-product-tabs />
-    <div class="flex flex-wrap items-center justify-between gap-2">
-        <h1 class="text-2xl font-bold">Option groups</h1>
-        <button wire:click="open" class="btn bg-emerald-700 text-white">+ New group</button>
-    </div>
-    @error('delete') <p class="text-sm text-rose-700">{{ $message }}</p> @enderror
+    @error('delete') <p class="text-sm text-berry-ink">{{ $message }}</p> @enderror
     @forelse ($groups as $group)
-        <section class="card space-y-2" wire:key="group-{{ $group->id }}">
+        <x-card class="space-y-2" wire:key="group-{{ $group->id }}">
             <h2 class="break-words font-semibold">{{ $group->name }}</h2>
             <ul class="space-y-1">
                 @foreach ($group->options as $option)
                     <li class="flex flex-wrap gap-x-2 text-sm">
                         <span class="min-w-0 break-all">{{ $option->name }}</span>
                         <span>{{ idr($option->extra_price) }}</span>
-                        @if ($option->is_default) <span class="text-slate-500">Default</span> @endif
+                        @if ($option->is_default) <x-pill tone="sprout">Default</x-pill> @endif
                     </li>
                 @endforeach
             </ul>
-            <p class="text-sm text-slate-500">Used by {{ ($counts[$group->id] ?? 0) }} products</p>
-            <button wire:click="open({{ $group->id }})" class="btn border border-slate-200">Edit</button>
-            <button wire:click="delete({{ $group->id }})" wire:confirm="Delete this option group?" class="btn text-rose-600 disabled:opacity-40"
-                @disabled(($counts[$group->id] ?? 0)) @if (($counts[$group->id] ?? 0)) aria-label="Delete unavailable because products use this group" @endif>Delete</button>
-        </section>
+            <p class="text-sm text-muted">Used by {{ ($counts[$group->id] ?? 0) }} products</p>
+            <x-button wire:click="open({{ $group->id }})">Edit</x-button>
+            <x-button variant="danger" wire:click="delete({{ $group->id }})" wire:confirm="Delete this option group?" :disabled="(bool) ($counts[$group->id] ?? 0)"
+                :aria-label="($counts[$group->id] ?? 0) ? 'Delete unavailable because products use this group' : null">Delete</x-button>
+        </x-card>
     @empty
-        <p class="card text-sm text-slate-500">No option groups yet.</p>
+        <x-card><x-empty-state message="No option groups yet." /></x-card>
     @endforelse
 
     @if ($showForm)
-        <div class="fixed inset-0 z-30 flex items-end justify-center bg-slate-900/40 md:items-center" wire:click.self="$set('showForm', false)">
-            <form wire:submit="save" class="max-h-[90dvh] w-full max-w-md space-y-3 overflow-y-auto rounded-t-2xl bg-white p-5 md:rounded-2xl">
-                <h2 class="text-lg font-semibold">{{ $editId ? 'Edit option group' : 'New option group' }}</h2>
-                <label class="block text-sm">Group name<input class="field" wire:model="name"></label>
+        <div class="fixed inset-0 z-30 flex items-end justify-center bg-ink/40 md:items-center" wire:click.self="$set('showForm', false)">
+            <form wire:submit="save" class="max-h-[90dvh] w-full max-w-md space-y-3 overflow-y-auto rounded-t-[26px] bg-surface p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-[0_-10px_30px_rgba(30,42,28,.18)] md:rounded-2xl">
+                <div class="mx-auto h-1 w-9 rounded-full bg-line md:hidden" aria-hidden="true"></div>
+                <h2 class="text-lg font-extrabold">{{ $editId ? 'Edit option group' : 'New option group' }}</h2>
+                <x-input label="Group name" wire:model="name" />
                 <fieldset class="space-y-2">
                     <legend class="font-semibold">Options</legend>
                     @foreach ($rows as $index => $row)
                         <div class="grid grid-cols-2 gap-2" wire:key="option-row-{{ $index }}">
-                            <label class="min-w-0 text-sm">Option name<input class="field" wire:model="rows.{{ $index }}.name"></label>
-                            <label class="min-w-0 text-sm">Extra price (Rp)<input class="field" type="number" min="0" wire:model="rows.{{ $index }}.extra_price"></label>
-                            <label class="text-sm"><input type="radio" name="default-option" wire:model.number="defaultRow" value="{{ $index }}"> Default</label>
-                            <button type="button" wire:click="removeOption({{ $index }})" class="btn border border-slate-200">Remove</button>
+                            <x-input label="Option name" wire:model="rows.{{ $index }}.name" />
+                            <x-input label="Extra price (Rp)" type="number" min="0" wire:model="rows.{{ $index }}.extra_price" />
+                            <label class="text-sm"><input type="radio" class="size-4 accent-moss focus-visible:outline-moss" name="default-option" wire:model.number="defaultRow" value="{{ $index }}"> Default</label>
+                            <x-button type="button" wire:click="removeOption({{ $index }})">Remove</x-button>
                         </div>
                     @endforeach
-                    <button type="button" wire:click="addOption" class="btn border border-slate-200">+ Add option</button>
+                    <x-button type="button" wire:click="addOption">+ Add option</x-button>
                 </fieldset>
                 @foreach ($errors->all() as $error)
-                    <p class="text-sm text-rose-700">{{ $error }}</p>
+                    <p class="text-sm text-berry-ink">{{ $error }}</p>
                 @endforeach
                 <div class="flex justify-end gap-2">
-                    <button type="button" wire:click="$set('showForm', false)" class="btn border border-slate-200">Cancel</button>
-                    <button class="btn bg-emerald-700 text-white">Save</button>
+                    <x-button type="button" wire:click="$set('showForm', false)">Cancel</x-button>
+                    <x-button type="submit" variant="primary">Save</x-button>
                 </div>
             </form>
         </div>
     @endif
-</div>
+</x-panel>
