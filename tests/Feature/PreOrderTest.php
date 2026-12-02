@@ -210,4 +210,17 @@ class PreOrderTest extends TestCase
         $this->assertSame(1, Sale::unpaid()->count());
         $this->assertNotNull(Sale::unpaid()->sole()->customer);
     }
+
+    public function test_cart_sheet_opens_when_checkout_fails(): void
+    {
+        $this->actingAs(User::factory()->create());
+        $product = $this->product();
+
+        Livewire::test('pages::cashier')
+            ->set('mode', 'pre-order')
+            ->call('add', $product->product_id)
+            ->call('save')
+            ->assertHasErrors('customerId')
+            ->assertSeeHtml('cartOpen: true');
+    }
 }

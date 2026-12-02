@@ -312,26 +312,31 @@ new #[Title('Cashier')] class extends Component
 };
 ?>
 
-<div class="grid gap-4 pb-16 lg:grid-cols-[1fr_380px] lg:items-start lg:pb-0">
-    {{-- product picker --}}
-    <section class="min-w-0 space-y-3">
-        <h1 class="text-2xl font-bold">{{ $editing ? 'Edit pre-order #'.$editing->id : 'Cashier' }}</h1>
-        @unless ($editing)
-            <div class="flex gap-2" aria-label="Cashier mode">
-                @foreach (['sale' => 'Sale', 'pre-order' => 'Pre-order'] as $value => $label)
-                    <button type="button" wire:click="$set('mode', '{{ $value }}')" @class(['chip', 'chip-on' => $mode === $value])>{{ $label }}</button>
+<div class="grid min-w-0 gap-3.5 pb-20 lg:grid-cols-[minmax(0,1fr)_290px] lg:items-start lg:pb-0"
+     x-data="{ cartOpen: @js($errors->any()), desktopCart: window.matchMedia('(min-width: 64rem)').matches }"
+     x-init="$wire.$interceptMessage('save', ({ onSuccess }) => onSuccess(({ onMorphed }) => onMorphed(() => { if ($wire.$errors.any()) cartOpen = true })))"
+     x-on:resize.window="desktopCart = window.matchMedia('(min-width: 64rem)').matches"
+     x-on:keydown.escape.window="if (!desktopCart) cartOpen = false">
+    <x-panel class="space-y-4">
+        <x-page-header :title="$editing ? 'Edit pre-order #'.$editing->id : 'Cashier'">
+            @unless ($editing)
+                <x-segmented name="mode" model="mode" :options="['sale' => 'Sale', 'pre-order' => 'Pre-order']" :value="$mode" :buttons="true" aria-label="Cashier mode" />
+            @endunless
+        </x-page-header>
+        <div class="flex min-w-0 flex-col gap-2 sm:flex-row sm:items-center">
+            <div class="relative shrink-0">
+                <x-icon name="search" class="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted" />
+                <x-input wire:model.live.debounce.250ms="search" type="search" placeholder="Search products…" aria-label="Search products" class="!pl-9" />
+            </div>
+            <div class="-mx-1 flex min-w-0 gap-2 overflow-x-auto p-1 [scrollbar-width:none]">
+                <x-chip wire:click="$set('category', '')" :active="$category === ''">All</x-chip>
+                @foreach ($categories as $cat)
+                    <x-chip wire:click="$set('category', {{ \Illuminate\Support\Js::from($cat) }})" :active="$category === $cat">{{ $cat }}</x-chip>
                 @endforeach
             </div>
-        @endunless
-        <input wire:model.live.debounce.250ms="search" type="search" placeholder="Search products…" class="field">
-        <div class="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] md:mx-0 md:flex-wrap md:px-0">
-            <button wire:click="$set('category', '')" @class(['chip', 'chip-on' => $category === ''])>All</button>
-            @foreach ($categories as $cat)
-                <button wire:click="$set('category', @js($cat))" @class(['chip', 'chip-on' => $category === $cat])>{{ $cat }}</button>
-            @endforeach
         </div>
 
-        <div class="grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-4">
+        <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
             @forelse ($products as $product)
                 @php
                     $qty = collect($cart)->whereIn('variant_id', $product->variants->modelKeys())->sum('qty');
@@ -339,64 +344,79 @@ new #[Title('Cashier')] class extends Component
                     $minimumPrice = $product->variants->min('price');
                 @endphp
                 <button wire:click="add({{ $product->id }})" wire:key="p-{{ $product->id }}" @disabled(! $preOrderMode && $stock === 0)
-                        @class(['relative rounded-xl border bg-white p-3 text-left transition active:scale-95 disabled:cursor-not-allowed disabled:opacity-40',
-                                'border-emerald-500 ring-2 ring-emerald-500/20' => $qty, 'border-slate-200 hover:border-emerald-400' => ! $qty])>
+                        @class(['relative flex min-w-0 cursor-pointer items-center gap-3 rounded-2xl bg-surface p-3 text-left transition active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-moss focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50',
+                                'ring-2 ring-ink' => $qty, 'ring-1 ring-line' => ! $qty])>
                     @if ($qty)
-                        <span class="absolute -top-2 -right-2 grid size-6 place-items-center rounded-full bg-emerald-700 text-xs font-bold text-white">{{ $qty }}</span>
+                        <span class="absolute -top-2 -right-1 min-w-6 rounded-full bg-ink px-1.5 py-0.5 text-center text-xs font-extrabold text-leaf tabular-nums">{{ $qty }}</span>
                     @endif
-                    <div class="truncate font-medium">{{ $product->name }}</div>
-                    <div class="text-sm font-semibold text-emerald-700 tabular-nums">{{ $minimumPrice !== $product->variants->max('price') ? 'from ' : '' }}{{ idr($minimumPrice) }}</div>
-                    <div class="text-xs text-slate-400">{{ $stock ? 'Stock '.$stock : 'Out of stock' }}</div>
+                    <x-product-thumb :name="$product->name" :category="$product->category" />
+                    <span class="min-w-0">
+                        <span class="block text-sm font-extrabold [overflow-wrap:anywhere]">{{ $product->name }}</span>
+                        <span class="block text-sm font-extrabold text-moss tabular-nums">{{ $minimumPrice !== $product->variants->max('price') ? 'from ' : '' }}{{ idr($minimumPrice) }}</span>
+                        <x-stock-badge :stock="$stock">{{ $stock ? 'Stock '.$stock : 'Out of stock' }}</x-stock-badge>
+                    </span>
                 </button>
             @empty
-                <p class="col-span-full py-8 text-center text-sm text-slate-400">
-                    Product not found. <a href="{{ route('products', absolute: false) }}" wire:navigate class="text-emerald-700 underline">Add a product</a>
-                </p>
+                <x-empty-state message="Product not found." class="col-span-full">
+                    <x-button :href="route('products', absolute: false)" wire:navigate>Add a product</x-button>
+                </x-empty-state>
             @endforelse
         </div>
-    </section>
+    </x-panel>
 
-    {{-- cart --}}
-    <form id="cart" wire:submit="save" class="card space-y-3 lg:sticky lg:top-8">
-        <h2 class="font-semibold">Cart</h2>
-        @error('cart') <p class="rounded-lg bg-rose-50 p-2 text-sm text-rose-700">{{ $message }}</p> @enderror
+    <div x-cloak x-show="cartOpen && !desktopCart" x-on:click="cartOpen = false"
+         class="fixed inset-0 z-30 bg-ink/40 lg:hidden print:hidden" aria-hidden="true"></div>
+    <form id="cart" wire:submit="save" x-cloak x-show="cartOpen || desktopCart"
+          x-trap.inert.noscroll="cartOpen && !desktopCart && !$wire.pickerProductId"
+          x-bind:role="desktopCart ? null : 'dialog'" x-bind:aria-modal="desktopCart ? null : 'true'" aria-labelledby="cart-title"
+          class="fixed inset-x-0 bottom-0 z-30 max-h-[90dvh] min-w-0 space-y-3 overflow-y-auto rounded-t-[26px] bg-surface p-4 pb-[max(1rem,env(safe-area-inset-bottom))] ring-1 ring-line max-lg:shadow-[0_-10px_30px_rgba(30,42,28,.18)] lg:sticky lg:top-3.5 lg:z-auto lg:max-h-[calc(100dvh-1.75rem)] lg:rounded-2xl print:hidden">
+        <div class="mx-auto h-1 w-9 rounded-full bg-line lg:hidden" aria-hidden="true"></div>
+        <div class="flex items-center justify-between gap-2">
+            <h2 id="cart-title" class="font-extrabold">Current order</h2>
+            <x-button size="icon" variant="ghost" icon="close" aria-label="Close cart" x-on:click="cartOpen = false" class="lg:hidden" />
+        </div>
+        @error('cart') <x-card role="alert" class="!bg-berry !p-2 text-sm text-berry-ink">{{ $message }}</x-card> @enderror
 
-        <div class="divide-y divide-slate-100">
+        <div class="divide-y divide-line">
             @forelse ($cart as $id => $entry)
-                <div class="flex items-center gap-2 py-2" wire:key="c-{{ $id }}">
-                    <div class="min-w-0 flex-1">
-                        <div class="truncate text-sm font-medium">{{ $inCart[$id]['product_name'] ?? 'Product (deleted)' }}</div>
+                <div class="flex flex-wrap items-center gap-x-2 gap-y-1 py-2" wire:key="c-{{ $id }}">
+                    @php($cartProduct = $products->first(fn ($product) => $product->variants->contains('id', $entry['variant_id'])))
+                    <x-product-thumb :name="$inCart[$id]['product_name'] ?? 'Product (deleted)'" :category="$cartProduct?->category" size="sm" />
+                    <div class="min-w-0 flex-1 lg:basis-3/4">
+                        <div class="break-words text-sm font-extrabold [overflow-wrap:anywhere]">{{ $inCart[$id]['product_name'] ?? 'Product (deleted)' }}</div>
                         @if ($inCart[$id]['options'] ?? null)
-                            <div class="break-words text-xs text-slate-500">{{ $inCart[$id]['options'] }}</div>
+                            <div class="break-words text-xs text-muted [overflow-wrap:anywhere]">{{ $inCart[$id]['options'] }}</div>
                         @endif
-                        <div class="text-xs text-slate-500 tabular-nums">{{ idr(($inCart[$id]['price'] ?? 0) * $entry['qty']) }}</div>
+                        <div class="text-xs font-extrabold text-muted tabular-nums">{{ idr(($inCart[$id]['price'] ?? 0) * $entry['qty']) }}</div>
                     </div>
-                    <button type="button" wire:click="decrease('{{ $id }}')" class="btn size-8 bg-slate-100 p-0" aria-label="Decrease quantity">−</button>
-                    <input type="number" min="1" max="100000" value="{{ $entry['qty'] }}"
-                        x-data x-on:change="const input = $event.target; $wire.setQuantity(@js($id), input.value).then(() => { input.value = $wire.cart[@js($id)]?.qty ?? ''; })"
-                        class="w-12 rounded border border-slate-200 py-1 text-center text-sm" aria-label="Quantity">
-                    <button type="button" wire:click="increase('{{ $id }}')" class="btn size-8 bg-slate-100 p-0" aria-label="Increase quantity">+</button>
-                    <button type="button" wire:click="remove('{{ $id }}')" class="btn size-8 p-0 text-slate-400 hover:text-rose-600" aria-label="Remove item">✕</button>
+                    <div class="ml-auto flex shrink-0 items-center gap-1">
+                        <x-button size="icon" icon="minus" class="!size-9 !rounded-full" wire:click="decrease('{{ $id }}')" aria-label="Decrease quantity" />
+                        <x-input type="number" min="1" max="100000" value="{{ $entry['qty'] }}"
+                            x-data x-on:change="const input = $event.target; $wire.setQuantity({{ \Illuminate\Support\Js::from($id) }}, input.value).then(() => { input.value = $wire.cart[{{ \Illuminate\Support\Js::from($id) }}]?.qty ?? ''; })"
+                            class="!w-14 !px-1 !py-1 text-center tabular-nums [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none" aria-label="Quantity" />
+                        <x-button size="icon" icon="plus" class="!size-9 !rounded-full" wire:click="increase('{{ $id }}')" aria-label="Increase quantity" />
+                        <x-button variant="danger" size="icon" icon="close" class="!size-9" wire:click="remove('{{ $id }}')" aria-label="Remove item" />
+                    </div>
                 </div>
-                @error("cart.$id") <p class="text-xs text-rose-600">{{ $message }}</p> @enderror
+                @error("cart.$id") <p class="text-xs text-berry-ink">{{ $message }}</p> @enderror
             @empty
-                <p class="py-4 text-center text-sm text-slate-400">Tap a product to add it to the cart.</p>
+                <x-empty-state message="Tap a product to add it to the cart." />
             @endforelse
         </div>
 
         @if ($preOrderMode)
             <div class="grid grid-cols-2 gap-2">
-                <label class="text-sm">Pickup date<input type="date" wire:model="pickupDate" class="field" @unless($editing) min="{{ today()->toDateString() }}" @endunless></label>
-                <label class="text-sm">Pickup time (optional)<input type="time" wire:model="pickupTime" class="field"></label>
+                <x-input label="Pickup date" type="date" wire:model="pickupDate" :min="$editing ? null : today()->toDateString()" />
+                <x-input label="Pickup time (optional)" type="time" wire:model="pickupTime" />
             </div>
-            @error('pickupDate') <p class="text-sm text-rose-600">{{ $message }}</p> @enderror
-            @error('pickupTime') <p class="text-sm text-rose-600">{{ $message }}</p> @enderror
+            @error('pickupDate') <p class="text-sm text-berry-ink">{{ $message }}</p> @enderror
+            @error('pickupTime') <p class="text-sm text-berry-ink">{{ $message }}</p> @enderror
         @else
-            <label class="block text-sm">Sale date<input type="datetime-local" wire:model="soldAt" class="field"></label>
-            @error('soldAt') <p class="text-sm text-rose-600">{{ $message }}</p> @enderror
+            <x-input label="Sale date" type="datetime-local" wire:model="soldAt" />
+            @error('soldAt') <p class="text-sm text-berry-ink">{{ $message }}</p> @enderror
             <div class="flex gap-2">
-                <button type="button" wire:click="$set('payLater', false)" @class(['chip', 'chip-on' => ! $payLater])>Paid now</button>
-                <button type="button" wire:click="$set('payLater', true)" @class(['chip', 'chip-on' => $payLater])>Pay later</button>
+                <x-chip wire:click="$set('payLater', false)" :active="! $payLater">Paid now</x-chip>
+                <x-chip wire:click="$set('payLater', true)" :active="$payLater">Pay later</x-chip>
             </div>
         @endif
 
@@ -408,38 +428,36 @@ new #[Title('Cashier')] class extends Component
         @endif
 
         @if ($preOrderMode && ! $editing)
-            <label class="block text-sm">Deposit (Rp)<input type="number" min="0" wire:model.live="deposit" class="field"></label>
+            <x-input label="Deposit (Rp)" type="number" min="0" wire:model.live="deposit" />
             @if ($deposit > 0)
                 <x-payment-methods field="depositMethod" :method="$depositMethod" label="Deposit method" />
             @endif
         @elseif (! $preOrderMode && ! $payLater)
             <x-payment-methods field="method" :method="$method" />
         @endif
-        @error('deposit') <p class="text-sm text-rose-600">{{ $message }}</p> @enderror
-        @error('preOrder') <p class="text-sm text-rose-600">{{ $message }}</p> @enderror
+        @error('deposit') <p class="text-sm text-berry-ink">{{ $message }}</p> @enderror
+        @error('preOrder') <p class="text-sm text-berry-ink">{{ $message }}</p> @enderror
 
-        <label class="block space-y-1">
-            <span class="text-sm font-medium">Note <span class="font-normal text-slate-400">(optional)</span></span>
-            <input type="text" wire:model="note" maxlength="255" class="field">
-            @error('note') <span class="text-sm text-rose-600">{{ $message }}</span> @enderror
-        </label>
+        <x-input label="Note (optional)" type="text" wire:model="note" maxlength="255" />
+        @error('note') <p class="text-sm text-berry-ink">{{ $message }}</p> @enderror
 
-        <div class="flex items-center justify-between border-t border-slate-200 pt-3">
-            <span class="text-slate-500">Total</span>
-            <span class="text-2xl font-bold tabular-nums">{{ idr($total) }}</span>
+        <div class="flex items-center justify-between border-t border-line pt-3">
+            <span class="text-muted">Total</span>
+            <span class="text-[26px] font-extrabold tabular-nums">{{ idr($total) }}</span>
         </div>
-        <button class="btn w-full bg-emerald-700 py-3 text-base text-white hover:bg-emerald-800" @disabled(! $cart) wire:loading.attr="disabled">
-            <span wire:loading.remove wire:target="save">{{ $preOrderMode ? 'Save pre-order' : 'Save sale' }}</span>
+        <x-button type="submit" variant="primary" class="w-full text-base" :disabled="! $cart" wire:loading.attr="disabled">
+            <span wire:loading.remove wire:target="save">{{ $preOrderMode ? 'Save pre-order' : 'Pay '.idr($total) }}</span>
             <span wire:loading wire:target="save">Saving…</span>
-        </button>
+        </x-button>
     </form>
 
-    {{-- mobile: sticky total above bottom nav --}}
     @if ($cart)
-        <a href="#cart" class="fixed inset-x-3 bottom-20 z-10 flex items-center justify-between rounded-xl bg-emerald-700 px-4 py-3 text-white shadow-lg lg:hidden">
-            <span class="text-sm">{{ array_sum(array_column($cart, 'qty')) }} {{ Str::plural('item', array_sum(array_column($cart, 'qty'))) }} · <b class="tabular-nums">{{ idr($total) }}</b></span>
-            <span class="font-semibold">View cart ↓</span>
-        </a>
+        @php($itemCount = array_sum(array_column($cart, 'qty')))
+        <button type="button" x-on:click="cartOpen = true" x-bind:aria-expanded="cartOpen" aria-controls="cart"
+                class="fixed inset-x-3.5 bottom-[calc(6rem+env(safe-area-inset-bottom))] z-10 flex cursor-pointer items-center justify-between gap-2 rounded-xl bg-leaf px-4 py-3 text-left text-sm font-extrabold text-ink tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-moss focus-visible:ring-offset-2 md:bottom-4 md:left-[92px] lg:hidden print:hidden">
+            <span>{{ $itemCount }} {{ Str::plural('item', $itemCount) }} · {{ idr($total) }}</span>
+            <span>View cart</span>
+        </button>
     @endif
     @if ($picker)
         <x-item-picker :product="$picker" :price="$pickerPrice" :quantity="$pickerQty" :pre-order-mode="$preOrderMode" />
