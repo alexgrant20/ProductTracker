@@ -49,14 +49,6 @@
     @apply text-sm text-berry-ink;
 }
 
-@utility order-item-options {
-    @apply break-words text-xs text-muted;
-}
-
-@utility receipt-rule {
-    @apply border-dashed border-line print:border-black;
-}
-
 @utility sheet-backdrop {
     @apply fixed inset-0 bg-ink/40;
 }

@@ -380,7 +380,7 @@ new #[Title('Cashier')] class extends Component
                     <div class="min-w-0 flex-1 lg:basis-3/4">
                         <div class="break-words text-sm font-extrabold [overflow-wrap:anywhere]">{{ $inCart[$id]['product_name'] ?? 'Product (deleted)' }}</div>
                         @if ($inCart[$id]['options'] ?? null)
-                            <div class="order-item-options [overflow-wrap:anywhere]">{{ $inCart[$id]['options'] }}</div>
+                            <div class="break-words text-xs text-muted [overflow-wrap:anywhere]">{{ $inCart[$id]['options'] }}</div>
                         @endif
                         <div class="text-xs font-extrabold text-muted tabular-nums">{{ idr(($inCart[$id]['price'] ?? 0) * $entry['qty']) }}</div>
                     </div>

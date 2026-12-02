@@ -105,7 +105,7 @@ new #[Title('History')] class extends Component
                 <div class="min-w-0 flex-1">
                     @foreach ($sale->items as $item)
                         <div class="break-words text-sm">{{ $item->product_name }} ×{{ $item->qty }}</div>
-                        @if ($item->options)<div class="order-item-options">{{ $item->options }}</div>@endif
+                        @if ($item->options)<div class="break-words text-xs text-muted">{{ $item->options }}</div>@endif
                     @endforeach
                     <div class="text-xs text-muted">
                         @if ($sale->customer)<span class="text-muted">{{ $sale->customer->name }}</span>@endif
