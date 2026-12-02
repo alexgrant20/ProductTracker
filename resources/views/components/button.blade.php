@@ -1,4 +1,4 @@
-@props(['variant' => 'secondary', 'size' => 'md', 'href' => null, 'icon' => null])
+@props(['variant' => 'secondary', 'size' => 'md', 'href' => null, 'icon' => null, 'disabled' => false])
 
 @php
     $tag = $href === null ? 'button' : 'a';
@@ -13,7 +13,7 @@
     'bg-surface text-ink ring-1 ring-line' => $variant === 'secondary',
     'text-muted' => $variant === 'ghost',
     'text-berry-ink' => $variant === 'danger',
-])->merge($href === null ? ['type' => 'button'] : ['href' => $href]) }}>
+])->merge($href === null ? ['type' => 'button'] : ['href' => $href]) }} @disabled($href === null && $disabled)>
     @if ($icon)
         <x-icon :name="$icon" class="size-5 shrink-0" />
     @endif

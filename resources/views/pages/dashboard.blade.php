@@ -120,9 +120,9 @@ new #[Title('Dashboard')] class extends Component
             <x-chip wire:click="setPeriod('{{ $key }}')" :active="$period === (string) $key">{{ $label }}</x-chip>
         @endforeach
         <div @class(['flex min-w-0 max-w-full items-center gap-1 rounded-full px-2 py-0.5 text-xs', 'bg-leaf' => $period === 'custom', 'bg-surface ring-1 ring-line' => $period !== 'custom'])>
-            <x-input type="date" wire:model.live="from" class="!w-auto !rounded-full !bg-transparent !p-1.5 !text-xs ring-0" aria-label="Start date" />
+            <x-input type="date" wire:model.live="from" class="!w-auto !rounded-full !bg-transparent !p-1.5 !text-xs !ring-0 focus:!ring-2" aria-label="Start date" />
             <span class="text-muted">–</span>
-            <x-input type="date" wire:model.live="to" class="!w-auto !rounded-full !bg-transparent !p-1.5 !text-xs ring-0" aria-label="End date" />
+            <x-input type="date" wire:model.live="to" class="!w-auto !rounded-full !bg-transparent !p-1.5 !text-xs !ring-0 focus:!ring-2" aria-label="End date" />
         </div>
     </div>
 
