@@ -213,7 +213,7 @@ new #[Title('Products')] class extends Component
                     <legend class="font-semibold">Option groups</legend>
                     @foreach ($groups as $group)
                         <label class="flex items-start gap-2 break-all text-sm">
-                            <x-input type="checkbox" wire:model="optionGroups" value="{{ $group->id }}" /> {{ $group->name }}
+                            <x-checkbox type="checkbox" wire:model="optionGroups" value="{{ $group->id }}" /> {{ $group->name }}
                         </label>
                     @endforeach
                 </fieldset>

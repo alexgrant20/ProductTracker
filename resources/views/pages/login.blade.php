@@ -54,7 +54,7 @@ new #[Title('Sign in')] class extends Component
             <x-input label="Password" wire:model="password" type="password" autocomplete="current-password" />
             @error('password') <p class="text-sm text-berry-ink">{{ $message }}</p> @enderror
             <label class="flex items-center gap-2 text-sm">
-                <x-input wire:model="remember" type="checkbox" class="rounded" /> Remember me
+                <x-checkbox wire:model="remember" type="checkbox" class="rounded" /> Remember me
             </label>
             <x-button type="submit" variant="primary" class="w-full">
                 <span wire:loading.remove wire:target="login">Sign in</span>

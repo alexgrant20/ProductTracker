@@ -140,7 +140,7 @@ new #[Title('Option groups')] class extends Component
                         <div class="grid grid-cols-2 gap-2" wire:key="option-row-{{ $index }}">
                             <x-input label="Option name" wire:model="rows.{{ $index }}.name" />
                             <x-input label="Extra price (Rp)" type="number" min="0" wire:model="rows.{{ $index }}.extra_price" />
-                            <label class="text-sm"><x-input type="radio" name="default-option" wire:model.number="defaultRow" value="{{ $index }}" /> Default</label>
+                            <label class="text-sm"><x-checkbox type="radio" name="default-option" wire:model.number="defaultRow" value="{{ $index }}" /> Default</label>
                             <x-button type="button" wire:click="removeOption({{ $index }})">Remove</x-button>
                         </div>
                     @endforeach

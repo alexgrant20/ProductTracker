@@ -75,7 +75,7 @@ new #[Title('History')] class extends Component
 <x-panel class="space-y-4">
     <x-page-header title="History" />
 
-    <label class="inline-flex items-center gap-2 text-sm"><x-input type="checkbox" wire:model.live="unpaid" /> Unpaid only</label>
+    <label class="inline-flex items-center gap-2 text-sm"><x-checkbox type="checkbox" wire:model.live="unpaid" /> Unpaid only</label>
 
     <x-card class="flex flex-wrap items-center justify-between gap-3">
         @unless ($unpaid)
