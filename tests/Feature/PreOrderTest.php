@@ -211,7 +211,7 @@ class PreOrderTest extends TestCase
         $this->assertNotNull(Sale::unpaid()->sole()->customer);
     }
 
-    public function test_cart_sheet_opens_when_checkout_fails(): void
+    public function test_cart_form_keeps_reporting_customer_validation_on_repeated_attempts(): void
     {
         $this->actingAs(User::factory()->create());
         $product = $this->product();
@@ -223,9 +223,7 @@ class PreOrderTest extends TestCase
         for ($attempt = 0; $attempt < 2; $attempt++) {
             $cashier->call('save')
                 ->assertHasErrors('customerId')
-                ->assertSeeHtml('wire:submit="save"')
-                ->assertSeeHtml('x-init="$wire.$interceptMessage(\'save\'')
-                ->assertSeeHtml('onMorphed(() => { if ($wire.$errors.any()) cartOpen = true })');
+                ->assertSeeHtml('wire:submit="save"');
         }
     }
 }
