@@ -81,7 +81,7 @@ new #[Title('History')] class extends Component
         @unless ($unpaid)
         <div class="flex items-center gap-2">
             <x-button wire:click="shift(-1)"  aria-label="Previous day">‹</x-button>
-            <x-input type="date" wire:model.live="date" class="!w-auto" aria-label="Sale date" />
+            <x-input type="date" wire:model.live="date" variant="fit" aria-label="Sale date" />
             <x-button wire:click="shift(1)"  aria-label="Next day">›</x-button>
         </div>
         @endunless
@@ -92,13 +92,13 @@ new #[Title('History')] class extends Component
         </div>
     </x-card>
 
-    @if ($dateErrors->has('date')) <x-card role="alert" class="!bg-berry text-sm text-berry-ink">{{ $dateErrors->first('date') }}</x-card> @endif
+    @if ($dateErrors->has('date')) <x-card role="alert" tone="berry">{{ $dateErrors->first('date') }}</x-card> @endif
 
     @if ($status)
-        <x-card role="status" class="!bg-sprout text-sm text-sprout-ink">{{ $status }}</x-card>
+        <x-card role="status" tone="sprout">{{ $status }}</x-card>
     @endif
 
-    <x-card class="divide-y divide-line !p-0" wire:loading.class="opacity-50">
+    <x-card padding="none" class="divide-y divide-line" wire:loading.class="opacity-50">
         @forelse ($sales as $sale)
             <div class="flex flex-wrap items-center gap-x-4 gap-y-1 p-4" wire:key="s-{{ $sale->id }}">
                 <div class="text-sm font-extrabold tabular-nums">{{ $sale->sold_at->format($unpaid ? 'd M H:i' : 'H:i') }}</div>

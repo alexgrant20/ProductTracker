@@ -322,10 +322,7 @@ new #[Title('Cashier')] class extends Component
             @endunless
         </x-page-header>
         <div class="flex min-w-0 flex-col gap-2 sm:flex-row sm:items-center">
-            <div class="relative shrink-0">
-                <x-icon name="search" class="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted" />
-                <x-input wire:model.live.debounce.250ms="search" type="search" placeholder="Search products…" aria-label="Search products" class="!pl-9" />
-            </div>
+            <x-input wire:model.live.debounce.250ms="search" type="search" placeholder="Search products…" aria-label="Search products" leading-icon="search" />
             <div class="-mx-1 flex min-w-0 gap-2 overflow-x-auto p-1 [scrollbar-width:none]">
                 <x-chip wire:click="$set('category', '')" :active="$category === ''">All</x-chip>
                 @foreach ($categories as $cat)
@@ -368,7 +365,7 @@ new #[Title('Cashier')] class extends Component
             <h2 id="cart-title" class="font-extrabold">Current order</h2>
             <x-button size="icon" variant="ghost" icon="close" aria-label="Close cart" x-on:click="cartOpen = false" class="lg:hidden" />
         </div>
-        @error('cart') <x-card role="alert" class="!bg-berry !p-2 text-sm text-berry-ink">{{ $message }}</x-card> @enderror
+        @error('cart') <x-card role="alert" tone="berry" padding="sm">{{ $message }}</x-card> @enderror
 
         <div class="divide-y divide-line">
             @forelse ($cart as $id => $entry)
@@ -383,12 +380,12 @@ new #[Title('Cashier')] class extends Component
                         <div class="text-xs font-extrabold text-muted tabular-nums">{{ idr(($inCart[$id]['price'] ?? 0) * $entry['qty']) }}</div>
                     </div>
                     <div class="ml-auto flex shrink-0 items-center gap-1">
-                        <x-button size="icon" icon="minus" class="!size-9 !rounded-full" wire:click="decrease('{{ $id }}')" aria-label="Decrease quantity" />
+                        <x-button size="step" icon="minus" wire:click="decrease('{{ $id }}')" aria-label="Decrease quantity" />
                         <x-input type="number" min="1" max="100000" value="{{ $entry['qty'] }}"
                             x-data x-on:change="const input = $event.target; $wire.setQuantity({{ \Illuminate\Support\Js::from($id) }}, input.value).then(() => { input.value = $wire.cart[{{ \Illuminate\Support\Js::from($id) }}]?.qty ?? ''; })"
-                            class="!w-14 !px-1 !py-1 text-center tabular-nums [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none" aria-label="Quantity" />
-                        <x-button size="icon" icon="plus" class="!size-9 !rounded-full" wire:click="increase('{{ $id }}')" aria-label="Increase quantity" />
-                        <x-button variant="danger" size="icon" icon="close" class="!size-9" wire:click="remove('{{ $id }}')" aria-label="Remove item" />
+                            variant="quantity" aria-label="Quantity" />
+                        <x-button size="step" icon="plus" wire:click="increase('{{ $id }}')" aria-label="Increase quantity" />
+                        <x-button variant="danger" size="icon-sm" icon="close" wire:click="remove('{{ $id }}')" aria-label="Remove item" />
                     </div>
                 </div>
                 @error("cart.$id") <p class="text-xs text-berry-ink">{{ $message }}</p> @enderror

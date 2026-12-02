@@ -30,7 +30,7 @@ new #[Title('Order slip')] class extends Component
 
 <x-panel class="mx-auto max-w-md space-y-4">
     <x-page-header title="Pre-order slip" class="print:hidden" />
-    <div class="rounded-2xl bg-surface p-6 font-mono text-sm ring-1 ring-line print:shadow-none print:ring-0 print:text-black print:[&_*]:!text-black">
+    <div class="rounded-2xl bg-surface p-6 font-mono text-sm ring-1 ring-line print:shadow-none print:ring-0 print:text-black print:[&_*]:text-black">
         <header class="text-center">
             <p class="text-lg font-bold">GraciaBakeHouse</p>
             <h1 class="font-bold">Pre-order #{{ $preOrder->id }}</h1>

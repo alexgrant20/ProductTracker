@@ -44,7 +44,7 @@ new #[Title('Sign in')] class extends Component
 ?>
 
 <div class="grid min-h-[calc(100dvh-1.75rem)] place-items-center">
-    <x-card class="w-full max-w-sm !p-6">
+    <x-card padding="lg" class="w-full max-w-sm">
         <form wire:submit="login" class="space-y-4">
             <x-page-header title="GraciaBakeHouse" :date="false" />
             <span class="grid size-12 place-items-center rounded-xl bg-leaf text-xl font-extrabold text-ink" aria-hidden="true">G</span>

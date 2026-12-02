@@ -146,7 +146,7 @@ new #[Title('Products')] class extends Component
 
     <div class="flex flex-wrap gap-2 sm:flex-nowrap">
         <x-input wire:model.live.debounce.250ms="search" type="search" placeholder="Search products…" aria-label="Search products" />
-        <x-select wire:model.live="filterCategory" class="!w-auto" aria-label="Category">
+        <x-select wire:model.live="filterCategory" variant="fit" aria-label="Category">
             <option value="">All categories</option>
             @foreach ($categories as $c)
                 <option>{{ $c }}</option>
@@ -154,7 +154,7 @@ new #[Title('Products')] class extends Component
         </x-select>
     </div>
 
-    <x-card class="divide-y divide-line !p-0">
+    <x-card padding="none" class="divide-y divide-line">
         @forelse ($products as $p)
             <div class="flex flex-wrap items-center gap-x-4 gap-y-2 p-4" wire:key="p-{{ $p->id }}">
                 <x-product-thumb :name="$p->name" :category="$p->category" size="sm" />
@@ -177,7 +177,7 @@ new #[Title('Products')] class extends Component
                         <b>{{ idr($variant->price) }}</b>
                         <span class="text-xs text-muted">Cost {{ idr($variant->cost_price) }}</span>
                         <x-stock-badge :stock="$variant->stock">Stock {{ $variant->stock }}</x-stock-badge>
-                        <x-button variant="secondary" size="sm" wire:click="openStock({{ $variant->id }})" class="!text-moss">+ Stock</x-button>
+                        <x-button variant="secondary" size="sm" wire:click="openStock({{ $variant->id }})" tone="moss">+ Stock</x-button>
                     </div>
                 @endforeach
             </div>

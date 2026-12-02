@@ -1,5 +1,5 @@
-@props(['name' => null, 'label' => null])
+@props(['name' => null, 'label' => null, 'variant' => 'default'])
 
 <x-field :label="$label" :name="$name">
-    <select {{ $attributes->class('control')->merge(['name' => $name]) }}>{{ $slot }}</select>
+    <select {{ $attributes->class(['control', 'w-auto' => $variant === 'fit'])->merge(['name' => $name]) }}>{{ $slot }}</select>
 </x-field>

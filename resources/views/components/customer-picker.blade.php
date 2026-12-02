@@ -9,12 +9,12 @@
     @elseif (! $selected && trim($search) !== '')
         <div x-ref="options" class="grid gap-1">
             @foreach ($matches as $customer)
-                <x-button class="!justify-start whitespace-normal break-words text-left" wire:click="selectCustomer({{ $customer->id }})">
+                <x-button align="start" class="whitespace-normal break-words text-left" wire:click="selectCustomer({{ $customer->id }})">
                     {{ $customer->name }} @if ($customer->phone) · {{ $customer->phone }} @endif
                 </x-button>
             @endforeach
             @unless (collect($matches)->contains(fn ($customer) => mb_strtolower($customer->name) === mb_strtolower(trim($search))))
-                <x-button variant="ghost" class="!justify-start whitespace-normal break-words text-left" wire:click="addCustomer">+ Add "{{ trim($search) }}"</x-button>
+                <x-button variant="ghost" align="start" class="whitespace-normal break-words text-left" wire:click="addCustomer">+ Add "{{ trim($search) }}"</x-button>
             @endunless
         </div>
     @endif

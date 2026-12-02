@@ -120,17 +120,17 @@ new #[Title('Dashboard')] class extends Component
             <x-chip wire:click="setPeriod('{{ $key }}')" :active="$period === (string) $key">{{ $label }}</x-chip>
         @endforeach
         <div @class(['flex min-w-0 max-w-full items-center gap-1 rounded-full px-2 py-0.5 text-xs', 'bg-leaf' => $period === 'custom', 'bg-surface ring-1 ring-line' => $period !== 'custom'])>
-            <x-input type="date" wire:model.live="from" class="!w-auto !rounded-full !bg-transparent !p-1.5 !text-xs !ring-0 focus:!ring-2" aria-label="Start date" />
+            <x-input type="date" wire:model.live="from" variant="date-chip" aria-label="Start date" />
             <span class="text-muted">–</span>
-            <x-input type="date" wire:model.live="to" class="!w-auto !rounded-full !bg-transparent !p-1.5 !text-xs !ring-0 focus:!ring-2" aria-label="End date" />
+            <x-input type="date" wire:model.live="to" variant="date-chip" aria-label="End date" />
         </div>
     </div>
 
-    @if ($dateErrors->has('from')) <x-card role="alert" class="!bg-berry text-sm text-berry-ink">{{ $dateErrors->first('from') }}</x-card> @endif
-    @if ($dateErrors->has('to')) <x-card role="alert" class="!bg-berry text-sm text-berry-ink">{{ $dateErrors->first('to') }}</x-card> @endif
+    @if ($dateErrors->has('from')) <x-card role="alert" tone="berry">{{ $dateErrors->first('from') }}</x-card> @endif
+    @if ($dateErrors->has('to')) <x-card role="alert" tone="berry">{{ $dateErrors->first('to') }}</x-card> @endif
 
     <div wire:loading.class="opacity-50" class="space-y-4 transition-opacity">
-        <x-card class="grid grid-cols-2 !p-0 sm:grid-cols-4">
+        <x-card padding="none" class="grid grid-cols-2 sm:grid-cols-4">
             @foreach ([
                 ['Revenue', idr($revenue), 'text-ink'],
                 ['Profit', idr($profit), $profit < 0 ? 'text-berry-ink' : 'text-moss'],
@@ -177,7 +177,7 @@ new #[Title('Dashboard')] class extends Component
                                 <x-stock-badge :stock="$product->stock">
                                     {{ $product->stock == 0 ? 'Out of stock' : 'Remaining '.$product->stock }}
                                 </x-stock-badge>
-                                <x-button :href="route('products', ['stock' => $product->id], absolute: false)" wire:navigate size="sm" variant="ghost" class="!text-moss">+ Stock</x-button>
+                                <x-button :href="route('products', ['stock' => $product->id], absolute: false)" wire:navigate size="sm" variant="ghost" tone="moss">+ Stock</x-button>
                             </div>
                         @empty
                             <x-empty-state message="No products are low on stock." />

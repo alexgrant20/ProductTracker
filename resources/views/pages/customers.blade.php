@@ -76,9 +76,9 @@ new #[Title('Customers')] class extends Component
         <x-button variant="primary" wire:click="create">+ Customer</x-button>
     </x-page-header>
     <x-input type="search" wire:model.live.debounce.250ms="search" placeholder="Search name or phone" aria-label="Search customers" />
-    @error('customer') <x-card role="alert" class="!bg-berry text-sm text-berry-ink">{{ $message }}</x-card> @enderror
+    @error('customer') <x-card role="alert" tone="berry">{{ $message }}</x-card> @enderror
 
-    <x-card class="divide-y divide-line !p-0" wire:loading.class="opacity-50">
+    <x-card padding="none" class="divide-y divide-line" wire:loading.class="opacity-50">
         @forelse ($customers as $customer)
             @php $hasHistory = isset($orders[$customer->id]) || isset($sales[$customer->id]); @endphp
             <div wire:key="customer-{{ $customer->id }}" class="flex flex-wrap items-center justify-between gap-3 p-4">
