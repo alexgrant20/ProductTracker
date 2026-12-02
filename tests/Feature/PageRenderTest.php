@@ -33,16 +33,24 @@ class PageRenderTest extends TestCase
         );
 
         foreach ([
+            route('sales.show', $sale) => 'sales',
+            route('pre-orders.show', $order) => 'pre-orders',
+            route('customers.show', $customer) => 'customers',
+            route('options') => 'products',
+        ] as $url => $section) {
+            $response = $this->get($url)->assertOk()->assertDontSee('wire:current', false);
+            $href = preg_quote(route($section, absolute: false), '~');
+
+            $this->assertMatchesRegularExpression('~<a\b(?=[^>]*href="'.$href.'")(?=[^>]*aria-current="page")[^>]*>~', $response->getContent());
+        }
+
+        foreach ([
             route('dashboard'),
             route('cashier'),
             route('sales'),
-            route('sales.show', $sale),
             route('pre-orders'),
-            route('pre-orders.show', $order),
             route('customers'),
-            route('customers.show', $customer),
             route('products'),
-            route('options'),
         ] as $url) {
             $this->get($url)->assertOk();
         }
