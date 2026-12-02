@@ -1,4 +1,4 @@
-@props(['name', 'options', 'value', 'model', 'buttons' => false])
+@props(['options', 'value', 'model'])
 
 <div {{ $attributes->class('inline-flex max-w-full gap-1 rounded-full bg-line p-1') }}>
     @foreach ($options as $option => $text)
@@ -11,14 +11,9 @@
             ]);
         @endphp
 
-        @if ($buttons)
-            <button type="button" wire:click="$set('{{ $model }}', @js($option))" aria-pressed="{{ $selected ? 'true' : 'false' }}"
-                class="{{ $classes }} focus-ring">{{ $text }}</button>
-        @else
-            <label class="{{ $classes }} focus-within-ring focus-within:ring-offset-2">
-                <input type="radio" name="{{ $name }}" value="{{ $option }}" wire:model.live="{{ $model }}" class="sr-only" @checked($selected)>
-                {{ $text }}
-            </label>
-        @endif
+        <label class="{{ $classes }} focus-within-ring focus-within:ring-offset-2">
+            <input type="radio" name="{{ $model }}" value="{{ $option }}" wire:model.live="{{ $model }}" class="sr-only" @checked($selected)>
+            {{ $text }}
+        </label>
     @endforeach
 </div>

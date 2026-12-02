@@ -116,6 +116,21 @@ class AppTest extends TestCase
             ->assertSee('Sugar level: Low');
     }
 
+    public function test_cashier_mode_renders_the_livewire_radio_selection(): void
+    {
+        $this->login();
+
+        $cashier = Livewire::test('pages::cashier')
+            ->assertSeeHtml('aria-label="Cashier mode"')
+            ->set('mode', 'pre-order')
+            ->assertSee('Pickup date');
+
+        $this->assertMatchesRegularExpression(
+            '~<input\b(?=[^>]*name="mode")(?=[^>]*value="pre-order")(?=[^>]*wire:model\.live="mode")[^>]*\bchecked\b~',
+            $cashier->html(),
+        );
+    }
+
     public function test_cashier_cart_keeps_its_category_icon_when_the_catalog_is_filtered(): void
     {
         $this->login();

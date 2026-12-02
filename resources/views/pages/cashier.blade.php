@@ -319,7 +319,7 @@ new #[Title('Cashier')] class extends Component
     <x-panel class="space-y-4">
         <x-page-header :title="$editing ? 'Edit pre-order #'.$editing->id : 'Cashier'">
             @unless ($editing)
-                <x-segmented name="mode" model="mode" :options="['sale' => 'Sale', 'pre-order' => 'Pre-order']" :value="$mode" :buttons="true" aria-label="Cashier mode" />
+                <x-segmented model="mode" :options="['sale' => 'Sale', 'pre-order' => 'Pre-order']" :value="$mode" aria-label="Cashier mode" />
             @endunless
         </x-page-header>
         <div class="flex min-w-0 flex-col gap-2 sm:flex-row sm:items-center">
