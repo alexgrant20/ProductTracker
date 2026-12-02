@@ -1,7 +1,10 @@
-@props(['variant' => 'secondary', 'size' => 'md', 'href' => null, 'icon' => null, 'disabled' => false, 'align' => 'center', 'tone' => null])
+@props(['variant' => 'secondary', 'size' => 'md', 'href' => null, 'icon' => null, 'align' => 'center', 'tone' => null])
 
 @php
     $tag = $href === null ? 'button' : 'a';
+    if ($tag === 'a') {
+        $attributes = $attributes->except('disabled');
+    }
 @endphp
 
 <{{ $tag }} {{ $attributes->class([
@@ -20,7 +23,7 @@
     'text-muted' => $variant === 'ghost' && $tone === null,
     'text-moss' => $tone === 'moss',
     'text-berry-ink' => $variant === 'danger',
-])->merge($href === null ? ['type' => 'button'] : ['href' => $href]) }} @disabled($href === null && $disabled)>
+])->merge($href === null ? ['type' => 'button'] : ['href' => $href]) }}>
     @if ($icon)
         <x-icon :name="$icon" class="size-5 shrink-0" />
     @endif

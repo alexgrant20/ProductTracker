@@ -53,6 +53,13 @@ class UiComponentsTest extends TestCase
             ->assertSee('wire:click="save"', false)->assertSee('type="button"', false);
     }
 
+    public function test_button_only_renders_disabled_for_disabled_buttons(): void
+    {
+        $this->blade('<x-button :disabled="true">Save</x-button>')->assertSee(' disabled="disabled"', false);
+        $this->blade('<x-button :disabled="false">Save</x-button>')->assertDontSee(' disabled=', false);
+        $this->blade('<x-button href="/cashier" :disabled="true">Go</x-button>')->assertDontSee(' disabled=', false);
+    }
+
     public function test_active_chip_button_is_pressed(): void
     {
         $this->blade('<x-chip :active="true">7 days</x-chip>')->assertSee('aria-pressed="true"', false);
