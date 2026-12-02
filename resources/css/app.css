@@ -3,8 +3,30 @@
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
 
+@font-face {
+    font-family: Manrope;
+    font-style: normal;
+    font-weight: 400 800;
+    font-display: swap;
+    src: url('/fonts/manrope-latin-wght-normal.woff2') format('woff2');
+}
+
 @theme {
-    --font-sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    --color-canvas: #E9ECE4;
+    --color-panel: #F8F9F5;
+    --color-surface: #FFFFFF;
+    --color-ink: #1E2A1C;
+    --color-muted: #5E6B5A;
+    --color-line: #E3E8DC;
+    --color-leaf: #C9DDB0;
+    --color-moss: #3F6A2A;
+    --color-wheat: #F2E6D3;
+    --color-wheat-ink: #8A5A1E;
+    --color-sprout: #E4EED8;
+    --color-sprout-ink: #3F6A2A;
+    --color-berry: #F3DEDC;
+    --color-berry-ink: #9B3B33;
+    --font-sans: Manrope, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 }
 
 /* shared form control look */
