@@ -110,7 +110,7 @@ new #[Title('Pre-orders')] class extends Component
     </div>
 
     @if ($active)
-        <x-shop-dialog close="closeDialog" action="confirm" :title="$dialog === 'pickup' ? 'Pick up pre-order' : 'Cancel pre-order'">
+        <x-shop-dialog close="closeDialog" action="confirm" :title="$dialog === 'pickup' ? 'Pick up pre-order' : 'Cancel pre-order'" :cancel="$dialog === 'pickup' ? 'Cancel' : 'Back'">
             <p class="text-sm">{{ $active->customer->name }} · Pre-order #{{ $active->id }}</p>
             @if ($dialog === 'pickup')
                 @foreach ($active->items as $item)
