@@ -3,6 +3,46 @@ import Chart from 'chart.js/auto';
 window.Chart = Chart;
 
 document.addEventListener('alpine:init', () => {
+    Alpine.data('cashierCart', () => {
+        const desktop = window.matchMedia('(min-width: 64rem)');
+        let updateBreakpoint;
+        let stopIntercepting;
+
+        return {
+            open: false,
+            isDesktop: desktop.matches,
+
+            init() {
+                updateBreakpoint = ({ matches }) => {
+                    this.isDesktop = matches;
+                };
+                desktop.addEventListener('change', updateBreakpoint);
+
+                const wire = this.$wire;
+                stopIntercepting = wire.$interceptMessage('save', ({ onSuccess }) => {
+                    onSuccess(({ onMorphed }) => {
+                        onMorphed(() => {
+                            if (wire.$errors.any()) this.open = true;
+                        });
+                    });
+                });
+            },
+
+            destroy() {
+                desktop.removeEventListener('change', updateBreakpoint);
+                stopIntercepting?.();
+            },
+
+            get overlayOpen() {
+                return this.open && !this.isDesktop;
+            },
+
+            get trapActive() {
+                return this.overlayOpen && !this.$wire.pickerProductId;
+            },
+        };
+    });
+
     Alpine.data('salesChart', () => {
         let chart;
         let observer;

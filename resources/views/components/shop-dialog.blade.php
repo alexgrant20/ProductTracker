@@ -1,7 +1,6 @@
 @props(['close', 'action', 'title', 'confirm' => 'Confirm', 'cancel' => 'Cancel'])
 
-<x-sheet :backdrop-attributes="$attributes" :wire-close="$close" :close="'$wire.'.$close.'()'"
-    wire:submit="{{ $action }}" aria-label="{{ $title }}" class="max-h-[90vh]">
+<x-sheet :close="$close" wire:submit="{{ $action }}" aria-label="{{ $title }}" {{ $attributes->class('max-h-[90vh]') }}>
     <h2 class="text-lg font-extrabold">{{ $title }}</h2>
     {{ $slot }}
     <div class="dialog-actions pt-2">

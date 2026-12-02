@@ -1,52 +1,10 @@
-@props([
-    'mode' => 'dialog',
-    'close',
-    'wireClose' => null,
-    'open' => 'true',
-    'trapUnless' => null,
-    'backdropAttributes' => new \Illuminate\View\ComponentAttributeBag,
-])
+@props(['close'])
 
-@php
-    $sticky = $mode === 'sticky';
-    $dock = $mode === 'dock';
-    $tag = $dock ? 'div' : 'form';
-    $overlayOpen = "$open && wide === false";
-    $trap = $sticky ? $overlayOpen.($trapUnless ? " && !($trapUnless)" : '') : $open;
-@endphp
-
-@if ($sticky)
-    <div class="contents" x-data="{ wide: window.matchMedia('(min-width: 64rem)').matches }"
-         x-on:resize.window="wide = window.matchMedia('(min-width: 64rem)').matches"
-         x-on:keydown.escape.window="if (!wide) {{ $close }}">
-        <div x-cloak x-show="{{ $overlayOpen }}" x-on:click="{{ $close }}"
-             class="sheet-backdrop z-30 lg:hidden print:hidden" aria-hidden="true"></div>
-@else
-    <div {{ $backdropAttributes->class([
-        'sheet-backdrop',
-        'flex items-end' => $dock,
-        'sheet-overlay' => ! $dock,
-    ]) }}
-         @if ($wireClose) wire:click.self="{{ $wireClose }}" x-data
-         @else x-on:click.self="{{ $close }}"
-         @endif
-         x-on:keydown.escape.window="{{ $close }}">
-@endif
-        <{{ $tag }} {{ $attributes->class([
-            'sheet-surface',
-            'sheet-shadow' => ! $sticky,
-            'space-y-2 p-4 pb-[max(1.5rem,env(safe-area-inset-bottom))] md:rounded-2xl' => $dock,
-            'max-w-md overflow-y-auto sheet-form md:rounded-2xl' => ! $dock && ! $sticky,
-            'fixed inset-x-0 bottom-0 z-30 max-h-[90dvh] min-w-0 space-y-3 overflow-y-auto p-4 pb-[max(1rem,env(safe-area-inset-bottom))] ring-1 ring-line max-lg:sheet-shadow lg:sticky lg:top-3.5 lg:z-auto lg:max-h-[calc(100dvh-1.75rem)] lg:rounded-2xl print:hidden' => $sticky,
-        ]) }}
-            @if ($sticky)
-                x-cloak x-show="{{ $open }} || wide"
-                x-bind:role="wide ? null : 'dialog'" x-bind:aria-modal="wide ? null : 'true'"
-            @else
-                role="dialog" aria-modal="true"
-            @endif
-            x-trap.inert.noscroll="{{ $trap }}">
-            <div @class(['sheet-handle', 'lg:hidden' => $sticky, 'mb-3' => $dock, 'md:hidden' => ! $sticky && ! $dock]) aria-hidden="true"></div>
-            {{ $slot }}
-        </{{ $tag }}>
-    </div>
+<div x-data class="sheet-backdrop sheet-overlay" wire:click.self="{{ $close }}"
+    x-on:keydown.escape.window="$wire.$call(@js($close))">
+    <form {{ $attributes->class('sheet-surface sheet-shadow sheet-form max-w-md overflow-y-auto md:rounded-2xl') }}
+        role="dialog" aria-modal="true" x-trap.inert.noscroll="true">
+        <div class="sheet-handle md:hidden" aria-hidden="true"></div>
+        {{ $slot }}
+    </form>
+</div>

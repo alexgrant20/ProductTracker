@@ -314,8 +314,7 @@ new #[Title('Cashier')] class extends Component
 ?>
 
 <div class="grid min-w-0 gap-3.5 pb-20 lg:grid-cols-[minmax(0,1fr)_290px] lg:items-start lg:pb-0"
-     x-data="{ cartOpen: false }"
-     x-init="$wire.$interceptMessage('save', ({ onSuccess }) => onSuccess(({ onMorphed }) => onMorphed(() => { if ($wire.$errors.any()) cartOpen = true })))">
+     x-data="cashierCart" x-on:keydown.escape.window="if (!isDesktop) open = false">
     <x-panel class="space-y-4">
         <x-page-header :title="$editing ? 'Edit pre-order #'.$editing->id : 'Cashier'">
             @unless ($editing)
@@ -360,11 +359,17 @@ new #[Title('Cashier')] class extends Component
         </div>
     </x-panel>
 
-    <x-sheet mode="sticky" id="cart" open="cartOpen" close="cartOpen = false" trap-unless="$wire.pickerProductId"
-        wire:submit="save" aria-labelledby="cart-title">
+    <div x-cloak x-show="overlayOpen" x-on:click="open = false"
+        class="sheet-backdrop z-30 lg:hidden print:hidden" aria-hidden="true"></div>
+
+    <form id="cart" wire:submit="save" aria-labelledby="cart-title"
+        class="sheet-surface fixed inset-x-0 bottom-0 z-30 max-h-[90dvh] min-w-0 space-y-3 overflow-y-auto p-4 pb-[max(1rem,env(safe-area-inset-bottom))] ring-1 ring-line max-lg:sheet-shadow lg:sticky lg:top-3.5 lg:z-auto lg:max-h-[calc(100dvh-1.75rem)] lg:rounded-2xl print:hidden"
+        x-cloak x-show="open || isDesktop" x-bind:role="isDesktop ? null : 'dialog'"
+        x-bind:aria-modal="isDesktop ? null : 'true'" x-trap.inert.noscroll="trapActive">
+        <div class="sheet-handle lg:hidden" aria-hidden="true"></div>
         <div class="flex items-center justify-between gap-2">
             <h2 id="cart-title" class="font-extrabold">Current order</h2>
-            <x-button size="icon" variant="ghost" icon="close" aria-label="Close cart" x-on:click="cartOpen = false" class="lg:hidden" />
+            <x-button size="icon" variant="ghost" icon="close" aria-label="Close cart" x-on:click="open = false" class="lg:hidden" />
         </div>
         @error('cart') <x-card role="alert" tone="berry" padding="sm">{{ $message }}</x-card> @enderror
 
@@ -441,11 +446,11 @@ new #[Title('Cashier')] class extends Component
             <span wire:loading.remove wire:target="save">{{ $preOrderMode ? 'Save pre-order' : 'Pay '.idr($total) }}</span>
             <span wire:loading wire:target="save">Saving…</span>
         </x-button>
-    </x-sheet>
+    </form>
 
     @if ($cart)
         @php($itemCount = array_sum(array_column($cart, 'qty')))
-        <button type="button" x-on:click="cartOpen = true" x-bind:aria-expanded="cartOpen" aria-controls="cart"
+        <button type="button" x-on:click="open = true" x-bind:aria-expanded="open" aria-controls="cart"
                 class="fixed inset-x-3.5 bottom-[calc(6rem+env(safe-area-inset-bottom))] z-10 flex cursor-pointer items-center justify-between gap-2 rounded-xl bg-leaf px-4 py-3 text-left text-sm font-extrabold text-ink tabular-nums focus-ring md:bottom-4 md:left-[92px] lg:hidden print:hidden">
             <span>{{ $itemCount }} {{ Str::plural('item', $itemCount) }} · {{ idr($total) }}</span>
             <span>View cart</span>

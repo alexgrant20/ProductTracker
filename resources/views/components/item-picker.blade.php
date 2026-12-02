@@ -1,7 +1,6 @@
 @props(['product', 'price', 'quantity', 'preOrderMode'])
 
-<x-sheet :backdrop-attributes="$attributes" wire-close="closePicker" close="$wire.closePicker()"
-    wire:submit="addPicked" aria-labelledby="item-picker-title" class="max-h-[90dvh]"
+<x-sheet close="closePicker" wire:submit="addPicked" aria-labelledby="item-picker-title" {{ $attributes->class('max-h-[90dvh]') }}
     x-on:keydown.enter="if ($event.target.type === 'radio') { $event.preventDefault(); $el.requestSubmit(); }">
     <div class="flex items-start justify-between gap-2">
         <h2 id="item-picker-title" class="min-w-0 break-words text-lg font-extrabold">{{ $product->name }}</h2>
