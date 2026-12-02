@@ -2,10 +2,10 @@
 
 <div {{ $attributes->class('space-y-1') }} x-data x-on:keydown.arrow-down.prevent="($event.target.nextElementSibling?.matches('button') ? $event.target.nextElementSibling : $refs.options?.querySelector('button'))?.focus()"
     x-on:keydown.arrow-up.prevent="($event.target.previousElementSibling?.matches('button') ? $event.target.previousElementSibling : $refs.search)?.focus()">
-    <x-input :label="$required ? 'Customer (required)' : 'Customer (optional)'" type="search" x-ref="search" wire:model.live.debounce.250ms="customerSearch" placeholder="Search name or phone"
+    <x-input name="customerSearch" :label="$required ? 'Customer (required)' : 'Customer (optional)'" type="search" x-ref="search" wire:model.live.debounce.250ms="customerSearch" placeholder="Search name or phone"
         x-on:keydown.enter.prevent="$refs.options?.querySelector('button')?.click()" />
     @if ($adding)
-        <x-input :label="'Phone for '.$search.' (optional)'" type="tel" wire:model="customerPhone" />
+        <x-input :label="'Phone for '.$search.' (optional)'" type="tel" name="customerPhone" wire:model="customerPhone" />
     @elseif (! $selected && trim($search) !== '')
         <div x-ref="options" class="grid gap-1">
             @foreach ($matches as $customer)
@@ -18,7 +18,8 @@
             @endunless
         </div>
     @endif
-    @foreach (['customerId', 'customerSearch', 'customerPhone'] as $field)
-        @error($field) <p class="text-sm text-berry-ink">{{ $message }}</p> @enderror
-    @endforeach
+    @error('customerId') <p class="text-sm text-berry-ink">{{ $message }}</p> @enderror
+    @unless ($adding)
+        <x-field name="customerPhone" />
+    @endunless
 </div>

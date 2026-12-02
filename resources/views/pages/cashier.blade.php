@@ -399,14 +399,15 @@ new #[Title('Cashier')] class extends Component
 
         @if ($preOrderMode)
             <div class="grid grid-cols-2 gap-2">
-                <x-input label="Pickup date" type="date" wire:model="pickupDate" :min="$editing ? null : today()->toDateString()" />
-                <x-input label="Pickup time (optional)" type="time" wire:model="pickupTime" />
+                <div>
+                    <x-input name="pickupDate" label="Pickup date" type="date" wire:model="pickupDate" :min="$editing ? null : today()->toDateString()" />
+                </div>
+                <div>
+                    <x-input name="pickupTime" label="Pickup time (optional)" type="time" wire:model="pickupTime" />
+                </div>
             </div>
-            @error('pickupDate') <p class="text-sm text-berry-ink">{{ $message }}</p> @enderror
-            @error('pickupTime') <p class="text-sm text-berry-ink">{{ $message }}</p> @enderror
         @else
-            <x-input label="Sale date" type="datetime-local" wire:model="soldAt" />
-            @error('soldAt') <p class="text-sm text-berry-ink">{{ $message }}</p> @enderror
+            <x-input name="soldAt" label="Sale date" type="datetime-local" wire:model="soldAt" />
             <div class="flex gap-2">
                 <x-chip wire:click="$set('payLater', false)" :active="! $payLater">Paid now</x-chip>
                 <x-chip wire:click="$set('payLater', true)" :active="$payLater">Pay later</x-chip>
@@ -421,18 +422,19 @@ new #[Title('Cashier')] class extends Component
         @endif
 
         @if ($preOrderMode && ! $editing)
-            <x-input label="Deposit (Rp)" type="number" min="0" wire:model.live="deposit" />
+            <x-input name="deposit" label="Deposit (Rp)" type="number" min="0" wire:model.live="deposit" />
             @if ($deposit > 0)
                 <x-payment-methods field="depositMethod" :method="$depositMethod" label="Deposit method" />
             @endif
         @elseif (! $preOrderMode && ! $payLater)
             <x-payment-methods field="method" :method="$method" />
         @endif
-        @error('deposit') <p class="text-sm text-berry-ink">{{ $message }}</p> @enderror
+        @unless ($preOrderMode && ! $editing)
+            <x-field name="deposit" />
+        @endunless
         @error('preOrder') <p class="text-sm text-berry-ink">{{ $message }}</p> @enderror
 
-        <x-input label="Note (optional)" type="text" wire:model="note" maxlength="255" />
-        @error('note') <p class="text-sm text-berry-ink">{{ $message }}</p> @enderror
+        <x-input name="note" label="Note (optional)" type="text" wire:model="note" maxlength="255" />
 
         <div class="flex items-center justify-between border-t border-line pt-3">
             <span class="text-muted">Total</span>

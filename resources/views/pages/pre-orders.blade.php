@@ -128,9 +128,10 @@ new #[Title('Pre-orders')] class extends Component
                 @error('cart') <p class="text-sm text-berry-ink">{{ $message }}</p> @enderror
             @elseif ($active->deposit > 0)
                 <p class="font-semibold">Deposit {{ idr($active->deposit) }}</p>
-                <label class="block text-sm"><x-checkbox type="radio" wire:model="depositAction" value="refund" /> Refund deposit</label>
-                <label class="block text-sm"><x-checkbox type="radio" wire:model="depositAction" value="keep" /> Keep deposit (counts as revenue today)</label>
-                @error('depositAction') <p class="text-sm text-berry-ink">{{ $message }}</p> @enderror
+                <x-field name="depositAction">
+                    <label class="block text-sm"><x-checkbox type="radio" wire:model="depositAction" value="refund" /> Refund deposit</label>
+                    <label class="block text-sm"><x-checkbox type="radio" wire:model="depositAction" value="keep" /> Keep deposit (counts as revenue today)</label>
+                </x-field>
             @else
                 <p class="text-sm">Cancel this pre-order?</p>
             @endif

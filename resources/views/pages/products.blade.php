@@ -193,9 +193,8 @@ new #[Title('Products')] class extends Component
                 <div class="mx-auto h-1 w-9 rounded-full bg-line md:hidden" aria-hidden="true"></div>
                 <h2 class="text-lg font-extrabold">{{ $editId ? 'Edit product' : 'New product' }}</h2>
                 @foreach ([['name', 'Name', 'text'], ['category', 'Category', 'text']] as [$field, $label, $type])
-                    <x-input :label="$label" :type="$type" wire:model="{{ $field }}" :min="$type === 'number' ? 0 : null"
+                    <x-input :name="$field" :label="$label" :type="$type" wire:model="{{ $field }}" :min="$type === 'number' ? 0 : null"
                         :inputmode="$type === 'number' ? 'numeric' : null" :list="$field === 'category' ? 'categories' : null" />
-                    @error($field) <span class="text-sm text-berry-ink">{{ $message }}</span> @enderror
                 @endforeach
                 <fieldset class="space-y-2">
                     <legend class="font-semibold">Variants</legend>
@@ -217,7 +216,7 @@ new #[Title('Products')] class extends Component
                         </label>
                     @endforeach
                 </fieldset>
-                @foreach ($errors->all() as $error)
+                @foreach (\Illuminate\Support\Arr::flatten(\Illuminate\Support\Arr::except($errors->getMessages(), ['name', 'category'])) as $error)
                     <p class="text-sm text-berry-ink">{{ $error }}</p>
                 @endforeach
                 <datalist id="categories">
@@ -238,8 +237,7 @@ new #[Title('Products')] class extends Component
                 <div class="mx-auto h-1 w-9 rounded-full bg-line md:hidden" aria-hidden="true"></div>
                 <h2 class="text-lg font-extrabold">Add stock</h2>
                 <p class="text-sm text-muted">{{ $stockProduct->label }} · current stock <b>{{ $stockProduct->stock }}</b></p>
-                <x-input type="number" wire:model="addQty" min="1" inputmode="numeric" placeholder="Quantity to add" autofocus />
-                @error('addQty') <span class="text-sm text-berry-ink">{{ $message }}</span> @enderror
+                <x-input name="addQty" type="number" wire:model="addQty" min="1" inputmode="numeric" placeholder="Quantity to add" autofocus />
                 <div class="flex justify-end gap-2">
                     <x-button type="button" wire:click="$set('stockId', null)">Cancel</x-button>
                     <x-button type="submit" variant="primary">Add</x-button>

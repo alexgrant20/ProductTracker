@@ -49,10 +49,8 @@ new #[Title('Sign in')] class extends Component
             <x-page-header title="GraciaBakeHouse" :date="false" />
             <span class="grid size-12 place-items-center rounded-xl bg-leaf text-xl font-extrabold text-ink" aria-hidden="true">G</span>
             <p class="text-sm text-muted">Sign in to record sales.</p>
-            <x-input label="Email" wire:model="email" type="email" autocomplete="username" autofocus />
-            @error('email') <p class="text-sm text-berry-ink">{{ $message }}</p> @enderror
-            <x-input label="Password" wire:model="password" type="password" autocomplete="current-password" />
-            @error('password') <p class="text-sm text-berry-ink">{{ $message }}</p> @enderror
+            <x-input name="email" label="Email" wire:model="email" type="email" autocomplete="username" autofocus />
+            <x-input name="password" label="Password" wire:model="password" type="password" autocomplete="current-password" />
             <label class="flex items-center gap-2 text-sm">
                 <x-checkbox wire:model="remember" type="checkbox" class="rounded" /> Remember me
             </label>

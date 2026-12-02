@@ -100,10 +100,8 @@ new #[Title('Customers')] class extends Component
 
     @if ($showForm)
         <x-shop-dialog close="closeForm" action="save" :title="$editId ? 'Edit customer' : 'New customer'" confirm="Save">
-            <x-input label="Name" type="text" wire:model="name" maxlength="255" />
-            @error('name') <p class="text-sm text-berry-ink">{{ $message }}</p> @enderror
-            <x-input label="Phone (optional)" type="tel" wire:model="phone" maxlength="255" />
-            @error('phone') <p class="text-sm text-berry-ink">{{ $message }}</p> @enderror
+            <x-input name="name" label="Name" type="text" wire:model="name" maxlength="255" />
+            <x-input name="phone" label="Phone (optional)" type="tel" wire:model="phone" maxlength="255" />
         </x-shop-dialog>
     @endif
 </x-panel>
