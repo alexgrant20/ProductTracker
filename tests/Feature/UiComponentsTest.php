@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use Illuminate\Support\Carbon;
 use Illuminate\View\ViewException;
 use InvalidArgumentException;
 use Tests\TestCase;
@@ -38,5 +39,42 @@ class UiComponentsTest extends TestCase
         $this->blade('<x-stock-badge :stock="50">50 left</x-stock-badge>')
             ->assertDontSee('bg-berry')
             ->assertDontSee('bg-wheat');
+    }
+
+    public function test_button_renders_link_when_href_given(): void
+    {
+        $this->blade('<x-button href="/cashier">Go</x-button>')
+            ->assertSee('<a', false)->assertSee('href="/cashier"', false)->assertDontSee('<button', false);
+    }
+
+    public function test_button_forwards_livewire_attributes(): void
+    {
+        $this->blade('<x-button wire:click="save">Save</x-button>')
+            ->assertSee('wire:click="save"', false)->assertSee('type="button"', false);
+    }
+
+    public function test_active_chip_button_is_pressed(): void
+    {
+        $this->blade('<x-chip :active="true">7 days</x-chip>')->assertSee('aria-pressed="true"', false);
+    }
+
+    public function test_active_chip_link_is_current(): void
+    {
+        $this->blade('<x-chip href="/products" :active="true">Products</x-chip>')->assertSee('aria-current="page"', false);
+    }
+
+    public function test_input_shows_validation_error(): void
+    {
+        $this->withViewErrors(['note' => 'Too long']);
+
+        $this->blade('<x-input name="note" label="Note" wire:model="note" />')
+            ->assertSee('Too long')->assertSee('wire:model="note"', false);
+    }
+
+    public function test_page_header_shows_date_line(): void
+    {
+        $this->travelTo(Carbon::parse('2026-12-01'));
+
+        $this->blade('<x-page-header title="Cashier" />')->assertSee('Tuesday, 1 December')->assertSee('Cashier');
     }
 }
