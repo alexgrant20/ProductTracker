@@ -294,7 +294,7 @@ class AppTest extends TestCase
         $this->assertSame(-1000, $sale->items()->where('product_variant_id', $tea->id)->sole()->profit);
 
         Livewire::test('pages::dashboard')
-            ->assertSeeHtml('class="chip chip-on">7 days') // default period chip is highlighted
+            ->assertSeeHtmlInOrder(['aria-pressed="true"', '7 days'])
             ->assertViewHas('revenue', 35000 + 15000)
             ->assertViewHas('count', 2)
             ->assertViewHas('profit', 16000 - 1000 + 8000)

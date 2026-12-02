@@ -18,8 +18,8 @@ document.addEventListener('alpine:init', () => {
                     return {
                         labels,
                         datasets: [
-                            { type: 'line', label: 'Profit', data: profit, borderColor: '#d97706', backgroundColor: '#d97706', tension: .3, pointRadius: 2 },
-                            { type: 'bar', label: 'Revenue', data: revenue, backgroundColor: '#10b981', borderRadius: 4 },
+                            { type: 'line', label: 'Profit', data: profit, borderColor: '#8A5A1E', backgroundColor: '#8A5A1E', tension: .3, pointRadius: 2 },
+                            { type: 'bar', label: 'Revenue', data: revenue, backgroundColor: '#3F6A2A', borderRadius: 4 },
                         ],
                     };
                 };

@@ -101,101 +101,90 @@ new #[Title('Dashboard')] class extends Component
 };
 ?>
 
-<div class="space-y-4">
-    <div class="flex flex-wrap items-center justify-between gap-3">
-        <h1 class="text-2xl font-bold">Dashboard</h1>
-        <a href="{{ route('cashier', absolute: false) }}" wire:navigate class="btn bg-emerald-700 text-white hover:bg-emerald-800">+ New sale</a>
-    </div>
+<x-panel class="space-y-5">
+    <x-page-header title="Dashboard">
+        <x-button :href="route('cashier', absolute: false)" wire:navigate icon="plus" variant="primary">New sale</x-button>
+    </x-page-header>
 
     <section class="space-y-2">
-        <h2 class="font-semibold">Right now</h2>
-        <div class="grid grid-cols-1 gap-2 sm:grid-cols-3">
-            <div class="card"><div class="text-sm text-slate-600">Deposits held</div><strong>{{ idr($depositsHeld) }}</strong></div>
-            <a class="card hover:ring-1 hover:ring-emerald-600" href="{{ route('sales', ['unpaid' => 1], absolute: false) }}" wire:navigate>
-                <div class="text-sm text-slate-600">Unpaid</div><strong>{{ idr($unpaid) }}</strong>
-            </a>
-            <a class="card hover:ring-1 hover:ring-emerald-600" href="{{ route('pre-orders', absolute: false) }}" wire:navigate>
-                <div class="text-sm text-slate-600">Pickups today</div><strong>{{ $pickupsToday }}</strong>
-            </a>
+        <h2 class="text-sm font-extrabold">Right now</h2>
+        <div class="grid gap-3 sm:grid-cols-[1.2fr_1fr_1fr]">
+            <x-stat label="Pickups today" :value="$pickupsToday.' orders'" icon="bag" tone="hero" :href="route('pre-orders', absolute: false)" />
+            <x-stat label="Deposits held" :value="idr($depositsHeld)" icon="wallet" />
+            <x-stat label="Unpaid" :value="idr($unpaid)" icon="clock" :href="route('sales', ['unpaid' => 1], absolute: false)" />
         </div>
     </section>
 
-    {{-- period filter --}}
     <div class="flex flex-wrap items-center gap-2">
         @foreach (['today' => 'Today', '7' => '7 days', '30' => '30 days', 'month' => 'This month'] as $key => $label)
-            <button wire:click="setPeriod('{{ $key }}')" @class(['chip', 'chip-on' => $period === (string) $key])>{{ $label }}</button>
+            <x-chip wire:click="setPeriod('{{ $key }}')" :active="$period === (string) $key">{{ $label }}</x-chip>
         @endforeach
-        <div @class(['flex items-center gap-1 rounded-full border bg-white px-2 py-0.5 text-sm', 'border-emerald-600' => $period === 'custom', 'border-slate-300' => $period !== 'custom'])>
-            <input type="date" wire:model.live="from" class="bg-transparent outline-none" aria-label="Start date">
-            <span class="text-slate-400">–</span>
-            <input type="date" wire:model.live="to" class="bg-transparent outline-none" aria-label="End date">
+        <div @class(['flex min-w-0 max-w-full items-center gap-1 rounded-full px-2 py-0.5 text-xs', 'bg-leaf' => $period === 'custom', 'bg-surface ring-1 ring-line' => $period !== 'custom'])>
+            <x-input type="date" wire:model.live="from" class="!w-auto !rounded-full !bg-transparent !p-1.5 !text-xs ring-0" aria-label="Start date" />
+            <span class="text-muted">–</span>
+            <x-input type="date" wire:model.live="to" class="!w-auto !rounded-full !bg-transparent !p-1.5 !text-xs ring-0" aria-label="End date" />
         </div>
     </div>
 
-    @if ($dateErrors->has('from')) <p class="text-sm text-rose-600">{{ $dateErrors->first('from') }}</p> @endif
-    @if ($dateErrors->has('to')) <p class="text-sm text-rose-600">{{ $dateErrors->first('to') }}</p> @endif
+    @if ($dateErrors->has('from')) <x-card role="alert" class="!bg-berry text-sm text-berry-ink">{{ $dateErrors->first('from') }}</x-card> @endif
+    @if ($dateErrors->has('to')) <x-card role="alert" class="!bg-berry text-sm text-berry-ink">{{ $dateErrors->first('to') }}</x-card> @endif
 
     <div wire:loading.class="opacity-50" class="space-y-4 transition-opacity">
-        {{-- summary cards --}}
-        <div class="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <x-card class="grid grid-cols-2 !p-0 sm:grid-cols-4">
             @foreach ([
-                ['Revenue', idr($revenue), 'text-emerald-700'],
-                ['Profit', idr($profit), $profit < 0 ? 'text-rose-600' : 'text-amber-600'],
-                ['Sales', number_format($count, 0), 'text-slate-800'],
-                ['Average per sale', idr($count ? $revenue / $count : 0), 'text-slate-800'],
+                ['Revenue', idr($revenue), 'text-ink'],
+                ['Profit', idr($profit), $profit < 0 ? 'text-berry-ink' : 'text-moss'],
+                ['Sales', number_format($count, 0), 'text-ink'],
+                ['Average per sale', idr($count ? $revenue / $count : 0), 'text-ink'],
             ] as [$label, $value, $color])
-                <div class="card">
-                    <div class="text-xs text-slate-500 sm:text-sm">{{ $label }}</div>
-                    <div class="mt-1 truncate text-lg font-bold tabular-nums sm:text-2xl {{ $color }}">{{ $value }}</div>
+                <div class="min-w-0 border-line p-4 [&:nth-child(2n)]:border-l [&:nth-child(n+3)]:border-t sm:[&:nth-child(n+2)]:border-l sm:[&:nth-child(n+3)]:border-t-0">
+                    <div class="text-xs font-bold text-muted">{{ $label }}</div>
+                    <div class="mt-1 text-lg font-extrabold tabular-nums [overflow-wrap:anywhere] xl:text-xl {{ $color }}">{{ $value }}</div>
                 </div>
             @endforeach
-        </div>
+        </x-card>
 
-        {{-- daily chart --}}
-        <div class="card">
-            <div class="mb-2 flex items-center justify-between">
-                <h2 class="font-semibold">Daily revenue &amp; profit</h2>
-                <span class="hidden text-xs text-slate-400 sm:inline">Click a bar to view sales for that day</span>
-            </div>
-            <div class="h-64" x-data="salesChart" data-chart="{{ json_encode($chart) }}">
-                <canvas wire:ignore></canvas>
-            </div>
-        </div>
+        <div class="grid items-start gap-4 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
+            <x-card title="Daily revenue &amp; profit">
+                <p class="mb-3 text-xs text-muted">Click a bar to see that day's sales</p>
+                <div class="h-64" x-data="salesChart" data-chart="{{ json_encode($chart) }}">
+                    <canvas wire:ignore></canvas>
+                </div>
+            </x-card>
 
-        <div class="grid gap-4 lg:grid-cols-2">
-            <div class="card">
-                <h2 class="mb-3 font-semibold">Top products</h2>
-                @forelse ($top as $i => $row)
-                    <div class="mb-3 last:mb-0">
-                        <div class="flex justify-between gap-2 text-sm">
-                            <span class="truncate"><span class="text-slate-400">{{ $i + 1 }}.</span> {{ $row->product_name }} <span class="text-slate-400">× {{ $row->qty }}</span></span>
-                            <span class="font-medium tabular-nums">{{ idr($row->revenue) }}</span>
-                        </div>
-                        <div class="mt-1 h-1.5 rounded-full bg-slate-100">
-                            <div class="h-1.5 rounded-full bg-emerald-500" style="width: {{ $top[0]->revenue ? $row->revenue / $top[0]->revenue * 100 : 0 }}%"></div>
-                        </div>
+            <div class="grid min-w-0 gap-4">
+                <x-card title="Top products">
+                    <div class="divide-y divide-line">
+                        @forelse ($top as $i => $row)
+                            <div class="flex items-center gap-2 py-2 text-sm">
+                                <span class="grid size-7 shrink-0 place-items-center rounded-lg bg-sprout text-xs font-extrabold text-moss">{{ $i + 1 }}</span>
+                                <span class="min-w-0 flex-1 font-bold [overflow-wrap:anywhere]">{{ $row->product_name }}</span>
+                                <span class="text-xs text-muted tabular-nums">× {{ $row->qty }}</span>
+                                <span class="text-right text-xs font-extrabold tabular-nums">{{ idr($row->revenue) }}</span>
+                            </div>
+                        @empty
+                            <x-empty-state message="No sales in this period." />
+                        @endforelse
                     </div>
-                @empty
-                    <p class="text-sm text-slate-400">No sales in this period.</p>
-                @endforelse
-            </div>
+                </x-card>
 
-            <div class="card">
-                <h2 class="mb-3 font-semibold">Low stock <span class="text-sm font-normal text-slate-400">(≤ {{ config('app.low_stock') }})</span></h2>
-                @forelse ($lowStock as $product)
-                    <div class="flex items-center justify-between border-b border-slate-100 py-2 text-sm last:border-0">
-                        <span class="truncate">{{ $product->label }}</span>
-                        <span class="flex items-center gap-3">
-                            <x-stock-badge :stock="$product->stock">
-                                {{ $product->stock == 0 ? 'Out of stock' : 'Remaining '.$product->stock }}
-                            </x-stock-badge>
-                            <a href="{{ route('products', ['stock' => $product->id], absolute: false) }}" wire:navigate class="text-emerald-700 hover:underline">+ Stock</a>
-                        </span>
+                <x-card>
+                    <h2 class="font-extrabold">Low stock <span class="text-xs font-bold text-muted">(≤ {{ config('app.low_stock') }})</span></h2>
+                    <div class="divide-y divide-line">
+                        @forelse ($lowStock as $product)
+                            <div class="flex flex-wrap items-center gap-2 py-2 text-sm">
+                                <span class="min-w-0 flex-1 font-bold [overflow-wrap:anywhere]">{{ $product->label }}</span>
+                                <x-stock-badge :stock="$product->stock">
+                                    {{ $product->stock == 0 ? 'Out of stock' : 'Remaining '.$product->stock }}
+                                </x-stock-badge>
+                                <x-button :href="route('products', ['stock' => $product->id], absolute: false)" wire:navigate size="sm" variant="ghost" class="!text-moss">+ Stock</x-button>
+                            </div>
+                        @empty
+                            <x-empty-state message="No products are low on stock." />
+                        @endforelse
                     </div>
-                @empty
-                    <p class="text-sm text-slate-400">No products are low on stock.</p>
-                @endforelse
+                </x-card>
             </div>
         </div>
     </div>
-</div>
+</x-panel>
