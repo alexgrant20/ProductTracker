@@ -272,15 +272,16 @@ new #[Title('Cashier')] class extends Component
         $inCart = [];
         $total = 0;
         foreach ($this->cart as $key => $entry) {
+            $variant = $variants->get($entry['variant_id']);
             $line = $locked->get($key)?->only('product_name', 'options', 'price');
             if ($line === null) {
                 try {
-                    $line = $variants->get($entry['variant_id'])?->line($entry['option_ids'], $entry['qty']);
+                    $line = $variant?->line($entry['option_ids'], $entry['qty']);
                 } catch (ValidationException) {
                     $line = null;
                 }
             }
-            $inCart[$key] = $line;
+            $inCart[$key] = [...($line ?? []), 'category' => $variant?->product?->category];
             $total += ($line['price'] ?? 0) * $entry['qty'];
         }
 
@@ -370,8 +371,7 @@ new #[Title('Cashier')] class extends Component
         <div class="divide-y divide-line">
             @forelse ($cart as $id => $entry)
                 <div class="flex flex-wrap items-center gap-x-2 gap-y-1 py-2" wire:key="c-{{ $id }}">
-                    @php($cartProduct = $products->first(fn ($product) => $product->variants->contains('id', $entry['variant_id'])))
-                    <x-product-thumb :name="$inCart[$id]['product_name'] ?? 'Product (deleted)'" :category="$cartProduct?->category" size="sm" />
+                    <x-product-thumb :name="$inCart[$id]['product_name'] ?? 'Product (deleted)'" :category="$inCart[$id]['category'] ?? null" size="sm" />
                     <div class="min-w-0 flex-1 lg:basis-3/4">
                         <div class="break-words text-sm font-extrabold [overflow-wrap:anywhere]">{{ $inCart[$id]['product_name'] ?? 'Product (deleted)' }}</div>
                         @if ($inCart[$id]['options'] ?? null)

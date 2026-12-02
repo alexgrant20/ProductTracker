@@ -116,6 +116,23 @@ class AppTest extends TestCase
             ->assertSee('Sugar level: Low');
     }
 
+    public function test_cashier_cart_keeps_its_category_icon_when_the_catalog_is_filtered(): void
+    {
+        $this->login();
+        $variant = $this->product(['category' => 'Bread']);
+        $key = ProductVariant::lineKey($variant->id, []);
+
+        $cashier = Livewire::test('pages::cashier')
+            ->call('add', $variant->product_id)
+            ->set('category', 'Drinks')
+            ->assertDontSeeHtml('wire:key="p-'.$variant->product_id.'"');
+
+        $this->assertMatchesRegularExpression(
+            '~wire:key="c-'.preg_quote($key, '~').'"[^>]*>\s*<span\b[^>]*aria-hidden="true"[^>]*>(?:\s|<!--.*?-->)*<svg\b~',
+            $cashier->html(),
+        );
+    }
+
     public function test_tc01_guest_is_redirected_to_login(): void
     {
         foreach (['/', '/cashier', '/sales', '/products'] as $url) {
