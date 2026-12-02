@@ -71,39 +71,41 @@ new #[Title('Pre-orders')] class extends Component
 };
 ?>
 
-<div class="space-y-4">
-    <div class="flex flex-wrap items-center justify-between gap-2">
-        <h1 class="text-2xl font-bold">Pre-orders</h1>
-        <a href="{{ route('cashier', ['mode' => 'pre-order'], absolute: false) }}" wire:navigate class="btn bg-emerald-700 text-white">New pre-order</a>
-    </div>
+<x-panel class="space-y-4">
+    <x-page-header title="Pre-orders">
+        <x-button variant="primary" :href="route('cashier', ['mode' => 'pre-order'], absolute: false)" wire:navigate>New pre-order</x-button>
+    </x-page-header>
     <div class="flex flex-wrap gap-2">
         @foreach (['open' => 'Open', 'picked_up' => 'Picked up', 'cancelled' => 'Cancelled'] as $value => $label)
-            <button wire:click="$set('tab', '{{ $value }}')" @class(['chip', 'chip-on' => $tab === $value])>{{ $label }}</button>
+            <x-chip wire:click="$set('tab', '{{ $value }}')" :active="$tab === $value">{{ $label }}</x-chip>
         @endforeach
     </div>
 
     <div wire:loading.class="opacity-50" class="space-y-4">
         @forelse ($groups as $heading => $orders)
             <section class="space-y-2">
-                <h2 @class(['font-semibold', 'text-amber-700' => $heading === 'Overdue'])>{{ $heading }}</h2>
+                <h2 @class(['font-semibold', 'text-wheat-ink' => $heading === 'Overdue'])>{{ $heading }}</h2>
                 @foreach ($orders as $order)
-                    <div wire:key="order-{{ $order->id }}" class="card flex flex-wrap items-center justify-between gap-3">
-                        <x-pre-order-summary :order="$order" />
+                    <x-card wire:key="order-{{ $order->id }}" class="flex flex-wrap items-center justify-between gap-3">
+                        <div class="min-w-0 space-y-2">
+                            <x-pill :tone="match ($order->status) { 'open' => 'sprout', 'cancelled' => 'berry', default => 'neutral' }">{{ match ($order->status) { 'open' => 'Open', 'cancelled' => 'Cancelled', default => 'Picked up' } }}</x-pill>
+                            <x-pre-order-summary :order="$order" />
+                        </div>
                         <div class="flex flex-wrap gap-1">
                             @if ($order->status === 'open')
-                                <button wire:click="openDialog({{ $order->id }}, 'pickup')" class="btn bg-emerald-700 text-white">Pick up</button>
-                                <a href="{{ route('cashier', ['pre_order' => $order->id], absolute: false) }}" wire:navigate class="btn border border-slate-200">Edit</a>
+                                <x-button variant="primary" wire:click="openDialog({{ $order->id }}, 'pickup')">Pick up</x-button>
+                                <x-button :href="route('cashier', ['pre_order' => $order->id], absolute: false)" wire:navigate>Edit</x-button>
                             @endif
-                            <a href="{{ route('pre-orders.show', $order, absolute: false) }}" wire:navigate class="btn border border-slate-200">Slip</a>
+                            <x-button :href="route('pre-orders.show', $order, absolute: false)" wire:navigate>Slip</x-button>
                             @if ($order->status === 'open')
-                                <button wire:click="openDialog({{ $order->id }}, 'cancel')" class="btn text-rose-700">Cancel</button>
+                                <x-button variant="danger" wire:click="openDialog({{ $order->id }}, 'cancel')">Cancel</x-button>
                             @endif
                         </div>
-                    </div>
+                    </x-card>
                 @endforeach
             </section>
         @empty
-            <p class="card text-sm text-slate-600">{{ match ($tab) { 'picked_up' => 'No picked-up pre-orders', 'cancelled' => 'No cancelled pre-orders', default => 'No open pre-orders' } }}</p>
+            <x-card><x-empty-state :message="match ($tab) { 'picked_up' => 'No picked-up pre-orders', 'cancelled' => 'No cancelled pre-orders', default => 'No open pre-orders' }" /></x-card>
         @endforelse
     </div>
 
@@ -114,25 +116,25 @@ new #[Title('Pre-orders')] class extends Component
                 @foreach ($active->items as $item)
                     <div class="flex justify-between gap-2 text-sm"><span>{{ $item->product_name }} ×{{ $item->qty }} at {{ idr($item->price) }}</span><span>{{ idr($item->subtotal) }}</span></div>
                     @error('stock.'.$item->product_variant_id)
-                        <p class="text-sm text-rose-700">{{ $message }} <a class="underline" href="{{ route('products', ['stock' => $item->product_variant_id], absolute: false) }}" wire:navigate>+ Stock</a></p>
+                        <p class="text-sm text-berry-ink">{{ $message }} <a class="underline" href="{{ route('products', ['stock' => $item->product_variant_id], absolute: false) }}" wire:navigate>+ Stock</a></p>
                     @enderror
                 @endforeach
                 <p class="text-sm">Total {{ idr($active->total) }} · Deposit {{ idr($active->deposit) }}</p>
                 <p class="font-semibold">Balance due {{ idr($active->total - $active->deposit) }}</p>
                 @if ($active->total > $active->deposit)
                     <x-payment-methods field="method" :method="$method" />
-                    <button type="button" wire:click="$set('method', 'later')" @class(['chip', 'chip-on' => $method === 'later'])>Pay later</button>
+                    <x-chip wire:click="$set('method', 'later')" :active="$method === 'later'">Pay later</x-chip>
                 @endif
-                @error('cart') <p class="text-sm text-rose-700">{{ $message }}</p> @enderror
+                @error('cart') <p class="text-sm text-berry-ink">{{ $message }}</p> @enderror
             @elseif ($active->deposit > 0)
                 <p class="font-semibold">Deposit {{ idr($active->deposit) }}</p>
-                <label class="block text-sm"><input type="radio" wire:model="depositAction" value="refund"> Refund deposit</label>
+                <label class="block text-sm"><input type="radio" class="size-4 accent-moss focus-visible:outline-moss" wire:model="depositAction" value="refund"> Refund deposit</label>
                 <label class="block text-sm"><input type="radio" wire:model="depositAction" value="keep"> Keep deposit (counts as revenue today)</label>
-                @error('depositAction') <p class="text-sm text-rose-700">{{ $message }}</p> @enderror
+                @error('depositAction') <p class="text-sm text-berry-ink">{{ $message }}</p> @enderror
             @else
                 <p class="text-sm">Cancel this pre-order?</p>
             @endif
-            @error('preOrder') <p class="text-sm text-rose-700">{{ $message }}</p> @enderror
+            @error('preOrder') <p class="text-sm text-berry-ink">{{ $message }}</p> @enderror
         </x-shop-dialog>
     @endif
-</div>
+</x-panel>

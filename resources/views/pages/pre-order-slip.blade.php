@@ -28,8 +28,9 @@ new #[Title('Order slip')] class extends Component
 };
 ?>
 
-<div class="mx-auto max-w-sm space-y-4">
-    <div class="rounded-xl bg-white p-6 font-mono text-sm shadow-sm print:shadow-none">
+<x-panel class="mx-auto max-w-md space-y-4">
+    <x-page-header title="Pre-order slip" class="print:hidden" />
+    <div class="rounded-2xl bg-surface p-6 font-mono text-sm ring-1 ring-line print:shadow-none print:ring-0 print:text-black print:[&_*]:!text-black">
         <header class="text-center">
             <p class="text-lg font-bold">GraciaBakeHouse</p>
             <h1 class="font-bold">Pre-order #{{ $preOrder->id }}</h1>
@@ -37,13 +38,13 @@ new #[Title('Order slip')] class extends Component
             <p>{{ $preOrder->customer->name }}</p>
             <p>Pickup {{ $pickup }}</p>
         </header>
-        <div class="my-3 border-y border-dashed border-slate-300 py-3">
+        <div class="my-3 border-y border-dashed border-line print:border-black py-3">
             @foreach ($preOrder->items as $item)
                 <div class="break-words">{{ $item->product_name }}</div>
                 @if ($item->options)
-                    <div class="break-words text-xs text-slate-500">{{ $item->options }}</div>
+                    <div class="break-words text-xs text-muted">{{ $item->options }}</div>
                 @endif
-                <div class="flex justify-between text-slate-600">
+                <div class="flex justify-between text-muted">
                     <span>{{ $item->qty }} × {{ idr($item->price) }}</span><span>{{ idr($item->subtotal) }}</span>
                 </div>
             @endforeach
@@ -54,10 +55,10 @@ new #[Title('Order slip')] class extends Component
         @if ($preOrder->note) <p class="mt-3">{{ $preOrder->note }}</p> @endif
     </div>
     <div class="grid grid-cols-2 gap-2 print:hidden">
-        <button onclick="window.print()" class="btn border border-slate-300 bg-white">Print</button>
-        <a href="https://wa.me/?text={{ rawurlencode($shareText) }}" target="_blank" rel="noopener" class="btn border border-slate-300 bg-white">Share</a>
+        <x-button onclick="window.print()" class="print:border-black">Print</x-button>
+        <x-button href="https://wa.me/?text={{ rawurlencode($shareText) }}" target="_blank" rel="noopener" class="print:border-black">Share</x-button>
         @if ($preOrder->status === 'open')
-            <a href="{{ route('cashier', ['pre_order' => $preOrder->id], absolute: false) }}" wire:navigate class="btn col-span-2 bg-emerald-700 text-white">Edit</a>
+            <x-button variant="primary" :href="route('cashier', ['pre_order' => $preOrder->id], absolute: false)" wire:navigate class="col-span-2">Edit</x-button>
         @endif
     </div>
-</div>
+</x-panel>

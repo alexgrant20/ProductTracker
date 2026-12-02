@@ -72,64 +72,63 @@ new #[Title('History')] class extends Component
 };
 ?>
 
-<div class="space-y-4">
-    <h1 class="text-2xl font-bold">History</h1>
+<x-panel class="space-y-4">
+    <x-page-header title="History" />
 
-    <label class="inline-flex items-center gap-2 text-sm"><input type="checkbox" wire:model.live="unpaid"> Unpaid only</label>
+    <label class="inline-flex items-center gap-2 text-sm"><input type="checkbox" wire:model.live="unpaid" class="size-4 accent-moss focus-visible:outline-moss"> Unpaid only</label>
 
-    <div class="card flex flex-wrap items-center justify-between gap-3">
+    <x-card class="flex flex-wrap items-center justify-between gap-3">
         @unless ($unpaid)
         <div class="flex items-center gap-2">
-            <button wire:click="shift(-1)" class="btn border border-slate-200" aria-label="Previous day">‹</button>
-            <input type="date" wire:model.live="date" class="field w-auto">
-            <button wire:click="shift(1)" class="btn border border-slate-200" aria-label="Next day">›</button>
+            <x-button wire:click="shift(-1)"  aria-label="Previous day">‹</x-button>
+            <x-input type="date" wire:model.live="date" class="!w-auto" aria-label="Sale date" />
+            <x-button wire:click="shift(1)"  aria-label="Next day">›</x-button>
         </div>
         @endunless
         <div class="text-right">
-            @if ($unpaid)<p class="text-xs text-slate-600">Total due</p>@endif
-            <div class="text-xs text-slate-500">@if ($day) {{ $day->translatedFormat('l, d F Y') }} · @endif {{ $sales->count() }} {{ Str::plural('sale', $sales->count()) }}</div>
-            <div class="text-xl font-bold text-emerald-700 tabular-nums">{{ idr($sales->sum($unpaid ? 'balance_due' : 'total')) }}</div>
+            @if ($unpaid)<p class="text-xs text-muted">Total due</p>@endif
+            <div class="text-xs text-muted">@if ($day) {{ $day->translatedFormat('l, d F Y') }} · @endif {{ $sales->count() }} {{ Str::plural('sale', $sales->count()) }}</div>
+            <div class="text-xl font-bold text-moss tabular-nums">{{ idr($sales->sum($unpaid ? 'balance_due' : 'total')) }}</div>
         </div>
-    </div>
+    </x-card>
 
-    @if ($dateErrors->has('date')) <p class="text-sm text-rose-600">{{ $dateErrors->first('date') }}</p> @endif
+    @if ($dateErrors->has('date')) <x-card role="alert" class="!bg-berry text-sm text-berry-ink">{{ $dateErrors->first('date') }}</x-card> @endif
 
     @if ($status)
-        <p class="rounded-lg bg-emerald-50 p-3 text-sm text-emerald-800">{{ $status }}</p>
+        <x-card role="status" class="!bg-sprout text-sm text-sprout-ink">{{ $status }}</x-card>
     @endif
 
-    <div class="card divide-y divide-slate-100 p-0" wire:loading.class="opacity-50">
+    <x-card class="divide-y divide-line !p-0" wire:loading.class="opacity-50">
         @forelse ($sales as $sale)
             <div class="flex flex-wrap items-center gap-x-4 gap-y-1 p-4" wire:key="s-{{ $sale->id }}">
-                <div class="text-sm font-semibold tabular-nums">{{ $sale->sold_at->format($unpaid ? 'd M H:i' : 'H:i') }}</div>
+                <div class="text-sm font-extrabold tabular-nums">{{ $sale->sold_at->format($unpaid ? 'd M H:i' : 'H:i') }}</div>
                 <div class="min-w-0 flex-1">
                     @foreach ($sale->items as $item)
                         <div class="break-words text-sm">{{ $item->product_name }} ×{{ $item->qty }}</div>
-                        @if ($item->options)<div class="break-words text-xs text-slate-500">{{ $item->options }}</div>@endif
+                        @if ($item->options)<div class="break-words text-xs text-muted">{{ $item->options }}</div>@endif
                     @endforeach
-                    <div class="text-xs text-slate-400">
-                        @if ($sale->customer)<span class="text-slate-700">{{ $sale->customer->name }}</span>@endif
+                    <div class="text-xs text-muted">
+                        @if ($sale->customer)<span class="text-muted">{{ $sale->customer->name }}</span>@endif
                         @if ($sale->settled_at === null)
-                            <span class="rounded bg-amber-50 px-1.5 py-0.5 text-amber-800">Unpaid · {{ idr($sale->balance_due) }} due</span>
+                            <x-pill tone="berry">Unpaid · {{ idr($sale->balance_due) }} due</x-pill>
                         @else
-                            <span class="rounded bg-slate-100 px-1.5 py-0.5 text-slate-600">{{ $sale->payment_method?->label() ?? 'Paid' }}</span>
+                            <x-pill>{{ $sale->payment_method?->label() ?? 'Paid' }}</x-pill>
                         @endif
                         {{ $sale->note }}
                     </div>
                 </div>
-                <div class="font-semibold tabular-nums">{{ idr($sale->total) }}</div>
+                <div class="font-extrabold tabular-nums">{{ idr($sale->total) }}</div>
                 <div class="flex flex-wrap gap-1">
                     @if ($sale->settled_at === null)
-                        <button wire:click="openSettlement({{ $sale->id }})" class="btn bg-emerald-700 py-1 text-white">Settle</button>
+                        <x-button variant="primary" size="sm" wire:click="openSettlement({{ $sale->id }})">Settle</x-button>
                     @endif
-                    <a href="{{ route('sales.show', ['sale' => $sale], absolute: false) }}" wire:navigate class="btn border border-slate-200 py-1">Receipt</a>
-                    <button wire:click="delete({{ $sale->id }})" wire:confirm="Delete this sale and restore its stock?"
-                            class="btn py-1 text-rose-600 hover:bg-rose-50">Delete</button>
+                    <x-button size="sm" :href="route('sales.show', ['sale' => $sale], absolute: false)" wire:navigate>Receipt</x-button>
+                    <x-button variant="danger" size="sm" wire:click="delete({{ $sale->id }})" wire:confirm="Delete this sale and restore its stock?">Delete</x-button>
                 </div>
             </div>
         @empty
-            <p class="p-8 text-center text-sm text-slate-400">{{ $unpaid ? 'No unpaid sales.' : 'No sales on this date.' }}</p>
+            <x-empty-state :message="$unpaid ? 'No unpaid sales.' : 'No sales on this date.'" />
         @endforelse
-    </div>
+    </x-card>
     <x-settlement-dialog :sale="$this->settlementSale()" :method="$settlementMethod" />
-</div>
+</x-panel>

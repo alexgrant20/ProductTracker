@@ -27,46 +27,47 @@ new #[Title('Receipt')] class extends Component
 };
 ?>
 
-<div class="mx-auto max-w-sm space-y-4">
-    <div class="rounded-xl bg-white p-6 font-mono text-sm shadow-sm print:shadow-none">
+<x-panel class="mx-auto max-w-md space-y-4">
+    <x-page-header title="Receipt" class="print:hidden" />
+    <div class="rounded-2xl bg-surface p-6 font-mono text-sm ring-1 ring-line print:shadow-none print:ring-0 print:text-black print:[&_*]:!text-black">
         <div class="text-center">
             <div class="text-lg font-bold">GraciaBakeHouse</div>
-            <div class="text-xs text-slate-500">#{{ $sale->id }} · {{ $sale->sold_at->translatedFormat('d M Y H:i') }}</div>
+            <div class="text-xs text-muted">#{{ $sale->id }} · {{ $sale->sold_at->translatedFormat('d M Y H:i') }}</div>
             @if ($sale->customer)<div>{{ $sale->customer->name }}</div>@endif
-            @if ($sale->note)<div class="text-xs text-slate-500">{{ $sale->note }}</div>@endif
+            @if ($sale->note)<div class="text-xs text-muted">{{ $sale->note }}</div>@endif
         </div>
-        <div class="my-3 border-t border-dashed border-slate-300"></div>
+        <div class="my-3 border-t border-dashed border-line print:border-black"></div>
         @foreach ($sale->items as $item)
             <div class="mb-1">
                 <div class="break-words">{{ $item->product_name }}</div>
                 @if ($item->options)
-                    <div class="break-words text-xs text-slate-500">{{ $item->options }}</div>
+                    <div class="break-words text-xs text-muted">{{ $item->options }}</div>
                 @endif
-                <div class="flex justify-between text-slate-600">
+                <div class="flex justify-between text-muted">
                     <span>{{ $item->qty }} × {{ number_format($item->price, 0) }}</span>
                     <span>{{ number_format($item->subtotal, 0) }}</span>
                 </div>
             </div>
         @endforeach
-        <div class="my-3 border-t border-dashed border-slate-300"></div>
+        <div class="my-3 border-t border-dashed border-line print:border-black"></div>
         <div class="flex justify-between text-base font-bold">
             <span>TOTAL</span><span>{{ idr($sale->total) }}</span>
         </div>
         @if ($sale->deposit > 0)
-            <div class="flex justify-between text-slate-600"><span>Deposit ({{ $sale->deposit_method?->label() }})</span><span>{{ idr($sale->deposit) }}</span></div>
+            <div class="flex justify-between text-muted"><span>Deposit ({{ $sale->deposit_method?->label() }})</span><span>{{ idr($sale->deposit) }}</span></div>
         @endif
         @if ($sale->settled_at)
-            <div class="flex justify-between text-slate-600"><span>Paid @if ($sale->payment_method) ({{ $sale->payment_method->label() }}) @endif</span><span>{{ idr($sale->total - $sale->deposit) }}</span></div>
+            <div class="flex justify-between text-muted"><span>Paid @if ($sale->payment_method) ({{ $sale->payment_method->label() }}) @endif</span><span>{{ idr($sale->total - $sale->deposit) }}</span></div>
         @else
-            <div class="flex justify-between text-amber-800"><strong>Balance due</strong><span>{{ idr($sale->balance_due) }}</span></div>
+            <div class="flex justify-between text-wheat-ink"><strong>Balance due</strong><span>{{ idr($sale->balance_due) }}</span></div>
         @endif
-        <div class="mt-4 text-center text-xs text-slate-400">Thank you</div>
+        <div class="mt-4 text-center text-xs text-muted">Thank you</div>
     </div>
 
     <div class="grid grid-cols-2 gap-2 print:hidden" x-data="{ text: @js($shareText) }">
-        <button onclick="window.print()" class="btn border border-slate-300 bg-white">Print</button>
-        <button x-on:click="navigator.share ? navigator.share({ text }).catch(() => {}) : window.open('https://wa.me/?text=' + encodeURIComponent(text))"
-                class="btn border border-slate-300 bg-white">Share</button>
-        <a href="{{ route('cashier', absolute: false) }}" wire:navigate class="btn col-span-2 bg-emerald-700 text-white hover:bg-emerald-800">+ New sale</a>
+        <x-button onclick="window.print()" class="print:border-black">Print</x-button>
+        <x-button x-on:click="navigator.share ? navigator.share({ text }).catch(() => {}) : window.open('https://wa.me/?text=' + encodeURIComponent(text))"
+                class="print:border-black">Share</x-button>
+        <x-button variant="primary" :href="route('cashier', absolute: false)" wire:navigate class="col-span-2">+ New sale</x-button>
     </div>
-</div>
+</x-panel>
