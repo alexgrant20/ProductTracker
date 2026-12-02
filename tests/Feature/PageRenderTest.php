@@ -52,4 +52,20 @@ class PageRenderTest extends TestCase
     {
         $this->actingAs(User::create(['name' => 'Owner', 'email' => 'admin@test.id', 'password' => 'test-password']));
     }
+
+    public function test_rail_marks_current_page(): void
+    {
+        $this->login();
+
+        $this->get(route('cashier'))->assertOk()->assertSeeInOrder(['aria-label="Cashier"', 'aria-current="page"'], false);
+    }
+
+    public function test_shell_is_hidden_in_print(): void
+    {
+        $this->login();
+
+        $response = $this->get(route('dashboard'))->assertOk();
+        $this->assertMatchesRegularExpression('/<aside\b[^>]*print:hidden/', $response->getContent());
+        $this->assertMatchesRegularExpression('/<nav\b[^>]*print:hidden/', $response->getContent());
+    }
 }
