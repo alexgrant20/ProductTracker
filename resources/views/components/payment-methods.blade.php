@@ -1,14 +1,8 @@
 @props(['field', 'method', 'label' => 'Payment method'])
 
-<fieldset class="space-y-1">
-    <legend class="text-sm font-medium">{{ $label }}</legend>
-    <div class="flex flex-wrap gap-2">
-        @foreach (\App\Enums\PaymentMethod::cases() as $payment)
-            <label @class(['chip cursor-pointer focus-within:ring-2 focus-within:ring-emerald-600', 'chip-on' => $method === $payment->value])>
-                <input type="radio" name="{{ $field }}" wire:model.live="{{ $field }}" value="{{ $payment->value }}" class="sr-only">
-                {{ $payment->label() }}
-            </label>
-        @endforeach
-    </div>
-    @error($field) <p class="text-sm text-rose-600">{{ $message }}</p> @enderror
+<fieldset {{ $attributes->class('min-w-0 space-y-1') }}>
+    <legend class="text-sm font-extrabold">{{ $label }}</legend>
+    <x-segmented :name="$field" :model="$field" :value="$method"
+        :options="collect(\App\Enums\PaymentMethod::cases())->mapWithKeys(fn ($payment) => [$payment->value => $payment->label()])->all()" />
+    @error($field) <p class="text-sm text-berry-ink">{{ $message }}</p> @enderror
 </fieldset>
