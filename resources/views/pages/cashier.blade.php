@@ -339,7 +339,7 @@ new #[Title('Cashier')] class extends Component
                     $minimumPrice = $product->variants->min('price');
                 @endphp
                 <button wire:click="add({{ $product->id }})" wire:key="p-{{ $product->id }}" @disabled(! $preOrderMode && $stock === 0)
-                        @class(['relative flex min-w-0 cursor-pointer items-center gap-3 rounded-2xl bg-surface p-3 text-left transition active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-moss focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50',
+                        @class(['relative flex min-w-0 cursor-pointer items-center gap-3 rounded-2xl bg-surface p-3 text-left transition active:scale-95 focus-ring disabled:cursor-not-allowed disabled:opacity-50',
                                 'ring-2 ring-ink' => $qty, 'ring-1 ring-line' => ! $qty])>
                     @if ($qty)
                         <span class="absolute -top-2 -right-1 min-w-6 rounded-full bg-ink px-1.5 py-0.5 text-center text-xs font-extrabold text-leaf tabular-nums">{{ $qty }}</span>
@@ -375,7 +375,7 @@ new #[Title('Cashier')] class extends Component
                     <div class="min-w-0 flex-1 lg:basis-3/4">
                         <div class="break-words text-sm font-extrabold [overflow-wrap:anywhere]">{{ $inCart[$id]['product_name'] ?? 'Product (deleted)' }}</div>
                         @if ($inCart[$id]['options'] ?? null)
-                            <div class="break-words text-xs text-muted [overflow-wrap:anywhere]">{{ $inCart[$id]['options'] }}</div>
+                            <div class="order-item-options [overflow-wrap:anywhere]">{{ $inCart[$id]['options'] }}</div>
                         @endif
                         <div class="text-xs font-extrabold text-muted tabular-nums">{{ idr(($inCart[$id]['price'] ?? 0) * $entry['qty']) }}</div>
                     </div>
@@ -429,7 +429,7 @@ new #[Title('Cashier')] class extends Component
         @unless ($preOrderMode && ! $editing)
             <x-field name="deposit" />
         @endunless
-        @error('preOrder') <p class="text-sm text-berry-ink">{{ $message }}</p> @enderror
+        @error('preOrder') <p class="field-error">{{ $message }}</p> @enderror
 
         <x-input name="note" label="Note (optional)" type="text" wire:model="note" maxlength="255" />
 
@@ -446,7 +446,7 @@ new #[Title('Cashier')] class extends Component
     @if ($cart)
         @php($itemCount = array_sum(array_column($cart, 'qty')))
         <button type="button" x-on:click="cartOpen = true" x-bind:aria-expanded="cartOpen" aria-controls="cart"
-                class="fixed inset-x-3.5 bottom-[calc(6rem+env(safe-area-inset-bottom))] z-10 flex cursor-pointer items-center justify-between gap-2 rounded-xl bg-leaf px-4 py-3 text-left text-sm font-extrabold text-ink tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-moss focus-visible:ring-offset-2 md:bottom-4 md:left-[92px] lg:hidden print:hidden">
+                class="fixed inset-x-3.5 bottom-[calc(6rem+env(safe-area-inset-bottom))] z-10 flex cursor-pointer items-center justify-between gap-2 rounded-xl bg-leaf px-4 py-3 text-left text-sm font-extrabold text-ink tabular-nums focus-ring md:bottom-4 md:left-[92px] lg:hidden print:hidden">
             <span>{{ $itemCount }} {{ Str::plural('item', $itemCount) }} · {{ idr($total) }}</span>
             <span>View cart</span>
         </button>

@@ -106,7 +106,7 @@ new #[Title('Option groups')] class extends Component
         <x-button variant="primary" wire:click="open">+ New group</x-button>
     </x-page-header>
     <x-product-tabs />
-    @error('delete') <p class="text-sm text-berry-ink">{{ $message }}</p> @enderror
+    @error('delete') <p class="field-error">{{ $message }}</p> @enderror
     @forelse ($groups as $group)
         <x-card class="space-y-2" wire:key="group-{{ $group->id }}">
             <h2 class="break-words font-semibold">{{ $group->name }}</h2>
@@ -129,9 +129,9 @@ new #[Title('Option groups')] class extends Component
     @endforelse
 
     @if ($showForm)
-        <div class="fixed inset-0 z-30 flex items-end justify-center bg-ink/40 md:items-center" wire:click.self="$set('showForm', false)">
-            <form wire:submit="save" class="max-h-[90dvh] w-full max-w-md space-y-3 overflow-y-auto rounded-t-[26px] bg-surface p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-[0_-10px_30px_rgba(30,42,28,.18)] md:rounded-2xl">
-                <div class="mx-auto h-1 w-9 rounded-full bg-line md:hidden" aria-hidden="true"></div>
+        <div class="sheet-backdrop sheet-overlay" wire:click.self="$set('showForm', false)">
+            <form wire:submit="save" class="max-h-[90dvh] sheet-surface max-w-md overflow-y-auto sheet-form sheet-shadow md:rounded-2xl">
+                <div class="sheet-handle md:hidden" aria-hidden="true"></div>
                 <h2 class="text-lg font-extrabold">{{ $editId ? 'Edit option group' : 'New option group' }}</h2>
                 <x-input label="Group name" wire:model="name" />
                 <fieldset class="space-y-2">
@@ -147,9 +147,9 @@ new #[Title('Option groups')] class extends Component
                     <x-button type="button" wire:click="addOption">+ Add option</x-button>
                 </fieldset>
                 @foreach ($errors->all() as $error)
-                    <p class="text-sm text-berry-ink">{{ $error }}</p>
+                    <p class="field-error">{{ $error }}</p>
                 @endforeach
-                <div class="flex justify-end gap-2">
+                <div class="dialog-actions">
                     <x-button type="button" wire:click="$set('showForm', false)">Cancel</x-button>
                     <x-button type="submit" variant="primary">Save</x-button>
                 </div>

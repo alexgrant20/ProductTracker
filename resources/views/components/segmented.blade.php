@@ -13,9 +13,9 @@
 
         @if ($buttons)
             <button type="button" wire:click="$set('{{ $model }}', @js($option))" aria-pressed="{{ $selected ? 'true' : 'false' }}"
-                class="{{ $classes }} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-moss focus-visible:ring-offset-2">{{ $text }}</button>
+                class="{{ $classes }} focus-ring">{{ $text }}</button>
         @else
-            <label class="{{ $classes }} focus-within:ring-2 focus-within:ring-moss focus-within:ring-offset-2">
+            <label class="{{ $classes }} focus-within-ring focus-within:ring-offset-2">
                 <input type="radio" name="{{ $name }}" value="{{ $option }}" wire:model.live="{{ $model }}" class="sr-only" @checked($selected)>
                 {{ $text }}
             </label>

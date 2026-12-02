@@ -36,12 +36,12 @@ new #[Title('Receipt')] class extends Component
             @if ($sale->customer)<div>{{ $sale->customer->name }}</div>@endif
             @if ($sale->note)<div class="text-xs text-muted">{{ $sale->note }}</div>@endif
         </div>
-        <div class="my-3 border-t border-dashed border-line print:border-black"></div>
+        <div class="my-3 border-t receipt-rule"></div>
         @foreach ($sale->items as $item)
             <div class="mb-1">
                 <div class="break-words">{{ $item->product_name }}</div>
                 @if ($item->options)
-                    <div class="break-words text-xs text-muted">{{ $item->options }}</div>
+                    <div class="order-item-options">{{ $item->options }}</div>
                 @endif
                 <div class="flex justify-between text-muted">
                     <span>{{ $item->qty }} × {{ number_format($item->price, 0) }}</span>
@@ -49,7 +49,7 @@ new #[Title('Receipt')] class extends Component
                 </div>
             </div>
         @endforeach
-        <div class="my-3 border-t border-dashed border-line print:border-black"></div>
+        <div class="my-3 border-t receipt-rule"></div>
         <div class="flex justify-between text-base font-bold">
             <span>TOTAL</span><span>{{ idr($sale->total) }}</span>
         </div>

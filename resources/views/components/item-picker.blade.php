@@ -12,7 +12,7 @@
             <legend class="text-sm font-medium">Size</legend>
             <div class="flex flex-wrap gap-2">
                 @foreach ($product->variants as $variant)
-                    <x-chip as="label" class="min-w-0 max-w-full focus-within:ring-2 focus-within:ring-moss">
+                    <x-chip as="label" class="min-w-0 max-w-full focus-within-ring">
                         <input type="radio" name="picker-size" wire:model.live.number="pickerVariantId" value="{{ $variant->id }}"
                             class="peer sr-only" @disabled(! $preOrderMode && $variant->stock === 0)>
                         <span class="inline-block max-w-full rounded-full bg-surface px-3 py-2 text-sm font-extrabold whitespace-normal break-all text-muted peer-checked:bg-ink peer-checked:text-panel peer-focus-visible:outline peer-disabled:opacity-50">
@@ -28,7 +28,7 @@
             <legend class="break-words text-sm font-medium">{{ $group->name }}</legend>
             <div class="flex flex-wrap gap-2">
                 @foreach ($group->options as $option)
-                    <x-chip as="label" class="min-w-0 max-w-full focus-within:ring-2 focus-within:ring-moss">
+                    <x-chip as="label" class="min-w-0 max-w-full focus-within-ring">
                         <input type="radio" name="picker-group-{{ $group->id }}" wire:model.live="pickerOptions.{{ $group->id }}"
                             value="{{ $option->id }}" class="peer sr-only">
                         <span class="inline-block max-w-full rounded-full bg-surface px-3 py-2 text-sm font-extrabold whitespace-normal break-all text-muted peer-checked:bg-ink peer-checked:text-panel peer-focus-visible:outline peer-disabled:opacity-50">
@@ -47,6 +47,6 @@
         </div>
         <x-button type="submit" variant="primary" wire:loading.attr="disabled" :disabled="$price === null">Add · {{ idr(($price ?? 0) * $quantity) }}</x-button>
     </div>
-    @error('cart') <p class="text-sm text-berry-ink">{{ $message }}</p> @enderror
-    @error('pickerQty') <p class="text-sm text-berry-ink">{{ $message }}</p> @enderror
+    @error('cart') <p class="field-error">{{ $message }}</p> @enderror
+    @error('pickerQty') <p class="field-error">{{ $message }}</p> @enderror
 </x-sheet>

@@ -116,7 +116,7 @@ new #[Title('Pre-orders')] class extends Component
                 @foreach ($active->items as $item)
                     <div class="flex justify-between gap-2 text-sm"><span>{{ $item->product_name }} ×{{ $item->qty }} at {{ idr($item->price) }}</span><span>{{ idr($item->subtotal) }}</span></div>
                     @error('stock.'.$item->product_variant_id)
-                        <p class="text-sm text-berry-ink">{{ $message }} <a class="underline" href="{{ route('products', ['stock' => $item->product_variant_id], absolute: false) }}" wire:navigate>+ Stock</a></p>
+                        <p class="field-error">{{ $message }} <a class="underline" href="{{ route('products', ['stock' => $item->product_variant_id], absolute: false) }}" wire:navigate>+ Stock</a></p>
                     @enderror
                 @endforeach
                 <p class="text-sm">Total {{ idr($active->total) }} · Deposit {{ idr($active->deposit) }}</p>
@@ -125,7 +125,7 @@ new #[Title('Pre-orders')] class extends Component
                     <x-payment-methods field="method" :method="$method" />
                     <x-chip wire:click="$set('method', 'later')" :active="$method === 'later'">Pay later</x-chip>
                 @endif
-                @error('cart') <p class="text-sm text-berry-ink">{{ $message }}</p> @enderror
+                @error('cart') <p class="field-error">{{ $message }}</p> @enderror
             @elseif ($active->deposit > 0)
                 <p class="font-semibold">Deposit {{ idr($active->deposit) }}</p>
                 <x-field name="depositAction">
@@ -135,7 +135,7 @@ new #[Title('Pre-orders')] class extends Component
             @else
                 <p class="text-sm">Cancel this pre-order?</p>
             @endif
-            @error('preOrder') <p class="text-sm text-berry-ink">{{ $message }}</p> @enderror
+            @error('preOrder') <p class="field-error">{{ $message }}</p> @enderror
         </x-shop-dialog>
     @endif
 </x-panel>

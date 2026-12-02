@@ -188,9 +188,9 @@ new #[Title('Products')] class extends Component
 
     {{-- add/edit modal (bottom sheet on mobile) --}}
     @if ($showForm)
-        <div class="fixed inset-0 z-30 flex items-end justify-center bg-ink/40 md:items-center" wire:click.self="$set('showForm', false)">
-            <form wire:submit="save" class="max-h-[90dvh] w-full max-w-md space-y-3 overflow-y-auto rounded-t-[26px] bg-surface p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-[0_-10px_30px_rgba(30,42,28,.18)] md:rounded-2xl">
-                <div class="mx-auto h-1 w-9 rounded-full bg-line md:hidden" aria-hidden="true"></div>
+        <div class="sheet-backdrop sheet-overlay" wire:click.self="$set('showForm', false)">
+            <form wire:submit="save" class="max-h-[90dvh] sheet-surface max-w-md overflow-y-auto sheet-form sheet-shadow md:rounded-2xl">
+                <div class="sheet-handle md:hidden" aria-hidden="true"></div>
                 <h2 class="text-lg font-extrabold">{{ $editId ? 'Edit product' : 'New product' }}</h2>
                 @foreach ([['name', 'Name', 'text'], ['category', 'Category', 'text']] as [$field, $label, $type])
                     <x-input :name="$field" :label="$label" :type="$type" wire:model="{{ $field }}" :min="$type === 'number' ? 0 : null"
@@ -217,12 +217,12 @@ new #[Title('Products')] class extends Component
                     @endforeach
                 </fieldset>
                 @foreach (\Illuminate\Support\Arr::flatten(\Illuminate\Support\Arr::except($errors->getMessages(), ['name', 'category'])) as $error)
-                    <p class="text-sm text-berry-ink">{{ $error }}</p>
+                    <p class="field-error">{{ $error }}</p>
                 @endforeach
                 <datalist id="categories">
                     @foreach ($categories as $c) <option value="{{ $c }}"> @endforeach
                 </datalist>
-                <div class="flex justify-end gap-2 pt-2">
+                <div class="dialog-actions pt-2">
                     <x-button type="button" wire:click="$set('showForm', false)">Cancel</x-button>
                     <x-button type="submit" variant="primary">Save</x-button>
                 </div>
@@ -232,13 +232,13 @@ new #[Title('Products')] class extends Component
 
     {{-- add stock modal --}}
     @if ($stockProduct)
-        <div class="fixed inset-0 z-30 flex items-end justify-center bg-ink/40 md:items-center" wire:click.self="$set('stockId', null)">
-            <form wire:submit="addStock" class="w-full max-w-sm space-y-3 rounded-t-[26px] bg-surface p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-[0_-10px_30px_rgba(30,42,28,.18)] md:rounded-2xl">
-                <div class="mx-auto h-1 w-9 rounded-full bg-line md:hidden" aria-hidden="true"></div>
+        <div class="sheet-backdrop sheet-overlay" wire:click.self="$set('stockId', null)">
+            <form wire:submit="addStock" class="sheet-surface max-w-sm sheet-form sheet-shadow md:rounded-2xl">
+                <div class="sheet-handle md:hidden" aria-hidden="true"></div>
                 <h2 class="text-lg font-extrabold">Add stock</h2>
                 <p class="text-sm text-muted">{{ $stockProduct->label }} · current stock <b>{{ $stockProduct->stock }}</b></p>
                 <x-input name="addQty" type="number" wire:model="addQty" min="1" inputmode="numeric" placeholder="Quantity to add" autofocus />
-                <div class="flex justify-end gap-2">
+                <div class="dialog-actions">
                     <x-button type="button" wire:click="$set('stockId', null)">Cancel</x-button>
                     <x-button type="submit" variant="primary">Add</x-button>
                 </div>

@@ -4,5 +4,5 @@
     <legend class="text-sm font-extrabold">{{ $label }}</legend>
     <x-segmented :name="$field" :model="$field" :value="$method"
         :options="collect(\App\Enums\PaymentMethod::cases())->mapWithKeys(fn ($payment) => [$payment->value => $payment->label()])->all()" />
-    @error($field) <p class="text-sm text-berry-ink">{{ $message }}</p> @enderror
+    @error($field) <p class="field-error">{{ $message }}</p> @enderror
 </fieldset>

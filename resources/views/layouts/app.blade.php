@@ -38,14 +38,14 @@
         <nav class="flex flex-1 flex-col gap-1.5" aria-label="Main navigation">
             @foreach ($nav as $item)
                 <a aria-label="{{ $item['label'] }}" title="{{ $item['label'] }}"
-                   {{ $item['link']->class(['grid size-10 place-items-center whitespace-nowrap rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-leaf focus-visible:ring-offset-2 focus-visible:ring-offset-ink', 'hover:bg-panel/10' => $item['link']->get('aria-current') === null]) }}>
+                   {{ $item['link']->class(['grid size-10 place-items-center whitespace-nowrap rounded-xl focus-ring-leaf focus-visible:ring-offset-2 focus-visible:ring-offset-ink', 'hover:bg-panel/10' => $item['link']->get('aria-current') === null]) }}>
                     <x-icon :name="$item['icon']" class="size-5" />
                 </a>
             @endforeach
         </nav>
         <form method="POST" action="{{ route('logout', absolute: false) }}" class="mt-3">
             @csrf
-            <button type="submit" aria-label="Sign out" title="Sign out" class="grid size-10 place-items-center rounded-xl text-panel hover:bg-panel/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-leaf">
+            <button type="submit" aria-label="Sign out" title="Sign out" class="grid size-10 place-items-center rounded-xl text-panel hover:bg-panel/10 focus-ring-leaf">
                 <x-icon name="logout" class="size-5" />
             </button>
         </form>
@@ -59,13 +59,13 @@
 @auth
     <nav x-data="{ more: false }" aria-label="Main navigation" class="fixed inset-x-3 bottom-3 z-20 grid grid-cols-5 gap-1 rounded-[20px] bg-ink px-1.5 pt-1.5 pb-[env(safe-area-inset-bottom)] md:hidden print:hidden">
         @foreach (array_slice($nav, 0, 4) as $item)
-            <a {{ $item['link']->class('mb-1.5 flex flex-col items-center justify-center gap-1 rounded-xl py-2 text-xs font-extrabold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-leaf') }}>
+            <a {{ $item['link']->class('mb-1.5 flex flex-col items-center justify-center gap-1 rounded-xl py-2 text-xs font-extrabold focus-ring-leaf') }}>
                 <x-icon :name="$item['icon']" class="size-5" />
                 {{ $item['short'] }}
             </a>
         @endforeach
         <button type="button" x-on:click="more = true" :aria-expanded="more" aria-controls="mobile-more"
-                class="mb-1.5 flex cursor-pointer flex-col items-center justify-center gap-1 rounded-xl py-2 text-xs font-extrabold text-panel focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-leaf">
+                class="mb-1.5 flex cursor-pointer flex-col items-center justify-center gap-1 rounded-xl py-2 text-xs font-extrabold text-panel focus-ring-leaf">
             <x-icon name="more" class="size-5" />
             More
         </button>

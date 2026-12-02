@@ -5,7 +5,7 @@
 @endphp
 
 <{{ $tag }} {{ $attributes->class([
-    'inline-flex shrink-0 cursor-pointer items-center gap-1.5 text-sm font-extrabold transition active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-moss focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50',
+    'inline-flex shrink-0 cursor-pointer items-center gap-1.5 text-sm font-extrabold transition active:scale-95 focus-ring disabled:cursor-not-allowed disabled:opacity-50',
     'justify-center' => $align === 'center',
     'justify-start' => $align === 'start',
     'rounded-full' => in_array($size, ['step', 'step-lg'], true),

@@ -38,11 +38,11 @@ new #[Title('Order slip')] class extends Component
             <p>{{ $preOrder->customer->name }}</p>
             <p>Pickup {{ $pickup }}</p>
         </header>
-        <div class="my-3 border-y border-dashed border-line print:border-black py-3">
+        <div class="my-3 border-y receipt-rule py-3">
             @foreach ($preOrder->items as $item)
                 <div class="break-words">{{ $item->product_name }}</div>
                 @if ($item->options)
-                    <div class="break-words text-xs text-muted">{{ $item->options }}</div>
+                    <div class="order-item-options">{{ $item->options }}</div>
                 @endif
                 <div class="flex justify-between text-muted">
                     <span>{{ $item->qty }} × {{ idr($item->price) }}</span><span>{{ idr($item->subtotal) }}</span>

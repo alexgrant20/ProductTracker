@@ -11,6 +11,6 @@
 
 @if ($name !== null)
     @error($name)
-        <p class="text-sm text-berry-ink">{{ $message }}</p>
+        <p class="field-error">{{ $message }}</p>
     @enderror
 @endif

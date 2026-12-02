@@ -32,3 +32,55 @@
 @utility control {
     @apply w-full min-w-0 rounded-xl bg-surface px-3 py-2.5 text-sm text-ink ring-1 ring-line outline-none focus:ring-2 focus:ring-ink;
 }
+
+@utility focus-ring {
+    @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-moss focus-visible:ring-offset-2;
+}
+
+@utility focus-ring-leaf {
+    @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-leaf;
+}
+
+@utility focus-within-ring {
+    @apply focus-within:ring-2 focus-within:ring-moss;
+}
+
+@utility field-error {
+    @apply text-sm text-berry-ink;
+}
+
+@utility order-item-options {
+    @apply break-words text-xs text-muted;
+}
+
+@utility receipt-rule {
+    @apply border-dashed border-line print:border-black;
+}
+
+@utility sheet-backdrop {
+    @apply fixed inset-0 bg-ink/40;
+}
+
+@utility sheet-overlay {
+    @apply z-30 flex items-end justify-center md:items-center;
+}
+
+@utility sheet-surface {
+    @apply w-full rounded-t-[26px] bg-surface;
+}
+
+@utility sheet-form {
+    @apply space-y-3 p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))];
+}
+
+@utility sheet-shadow {
+    @apply shadow-[0_-10px_30px_rgba(30,42,28,.18)];
+}
+
+@utility sheet-handle {
+    @apply mx-auto h-1 w-9 rounded-full bg-line;
+}
+
+@utility dialog-actions {
+    @apply flex justify-end gap-2;
+}

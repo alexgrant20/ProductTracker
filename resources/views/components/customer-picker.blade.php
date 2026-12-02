@@ -18,7 +18,7 @@
             @endunless
         </div>
     @endif
-    @error('customerId') <p class="text-sm text-berry-ink">{{ $message }}</p> @enderror
+    @error('customerId') <p class="field-error">{{ $message }}</p> @enderror
     @unless ($adding)
         <x-field name="customerPhone" />
     @endunless
