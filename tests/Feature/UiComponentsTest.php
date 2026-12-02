@@ -77,4 +77,23 @@ class UiComponentsTest extends TestCase
 
         $this->blade('<x-page-header title="Cashier" />')->assertSee('Tuesday, 1 December')->assertSee('Cashier');
     }
+
+    public function test_thumb_maps_category_keywords(): void
+    {
+        $this->blade('<x-product-thumb name="Milk Bread" category="Roti Manis" />')
+            ->assertSee('<svg', false)->assertSee('bg-wheat');
+        $this->blade('<x-product-thumb name="Coffee" category="Drinks" />')
+            ->assertSee('<svg', false)->assertSee('bg-sprout');
+    }
+
+    public function test_thumb_falls_back_to_monogram(): void
+    {
+        $this->blade('<x-product-thumb name="apple pie" category="Seasonal" />')
+            ->assertSee('>A<', false)->assertDontSee('<svg', false);
+    }
+
+    public function test_thumb_without_category_uses_sprout(): void
+    {
+        $this->blade('<x-product-thumb name="Apple Pie" />')->assertSee('bg-sprout');
+    }
 }
