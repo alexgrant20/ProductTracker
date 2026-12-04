@@ -110,8 +110,7 @@ A push to `main` deploys after the tests pass. You can also run **CI/CD** manual
 
 1. Create a bot with [@BotFather](https://t.me/BotFather) and set the token as `TELEGRAM_BOT_TOKEN`.
 2. Send a private message to the bot before registering the webhook. Use Telegram's `getUpdates` method with your bot token to find `message.from.id` in that message. Enter the permitted user IDs in `TELEGRAM_ADMIN_IDS`, separated by commas.
-3. Create an Anthropic API key for a workspace with a spend limit and set `ANTHROPIC_API_KEY`.
-4. Generate a random `TELEGRAM_WEBHOOK_SECRET` using letters, numbers, underscores, or hyphens. Deploy the app on HTTPS and set `APP_URL` to its public HTTPS address.
-5. On the deployed app, refresh cached configuration if applicable, then run `php artisan telegram:set-webhook`. Check that Telegram returns "ok": true.
+3. Generate a random `TELEGRAM_WEBHOOK_SECRET` using letters, numbers, underscores, or hyphens. Deploy the app on HTTPS and set `APP_URL` to its public HTTPS address.
+4. On the deployed app, refresh cached configuration if applicable, then run `php artisan telegram:set-webhook`. Check that Telegram returns "ok": true.
 
-Send an order in Indonesian, review the English draft, and reply OK to save or CANCEL to discard. Drafts expire after 15 minutes.
+Send `/menu` to get the numbered menu, then send an order in the template the bot shows for any other message. Review the draft and reply OK to save or CANCEL to discard. Drafts expire after 15 minutes.

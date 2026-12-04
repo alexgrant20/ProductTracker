@@ -170,10 +170,10 @@ Decision record: [ADR-0007](adr/0007-telegram-admin-bot.md). No new tables (draf
 | Piece | Behavior |
 |-------|----------|
 | `POST /telegram/webhook` | CSRF-exempt. Reject unless `X-Telegram-Bot-Api-Secret-Token` matches `TELEGRAM_WEBHOOK_SECRET` and `message.from.id` is in `TELEGRAM_ADMIN_IDS`. Always answer Telegram with HTTP 200 quickly. |
-| `OrderParser` | One class. Calls `claude-haiku-5-5` (official `anthropic-ai/sdk`, structured output, effort `low`). Prompt: today's date and time (Asia/Jakarta), product list (id, name, price), payment methods, the rules (sale date never in the future, pickup today or later). Output: `type` (`pre_order`/`sale`), `customer_name`, `items[{product_id, qty}]`, `pickup_date`, `pickup_time`, `deposit`, `deposit_method`, `payment` (`cash`/`transfer`/`qris`/`pay_later`), `note`, `unclear`. Refusal, API error or `unclear` set: reply asking to rephrase; save nothing. |
+| `OrderParser` | One class, no AI. `menu()` numbers every variant (product id, then variant id) for `/menu`. `parse()` reads a fixed template: first line `PO` or `SALE`, then `Name:`, `Pickup:` (`DD-MM` or `DD-MM-YYYY`, optional `HH:MM`), `<qty>x <menu number> [option names]`, `Deposit:` (PO), `Pay:` (`cash`/`transfer`/`qris`/`later`, SALE), `Note:`. Output: `type`, `customer_name`, `items[{variant_id, option_ids, qty}]`, `pickup_date`, `pickup_time`, `deposit`, `deposit_method`, `payment`, `note`. A template error replies with the line and the problem; a message that is not a template gets the template back. Spec: [telegram template orders](superpowers/specs/2026-12-04-telegram-template-orders-design.md). |
 | Telegram client | Laravel HTTP client to `api.telegram.org/bot{token}/sendMessage`. No extra package. |
 | `php artisan telegram:set-webhook` | Registers `APP_URL/telegram/webhook` with the secret. |
-| Config (`.env`) | `ANTHROPIC_API_KEY`, `TELEGRAM_BOT_TOKEN`, `TELEGRAM_WEBHOOK_SECRET`, `TELEGRAM_ADMIN_IDS` (comma-separated). |
+| Config (`.env`) | `TELEGRAM_BOT_TOKEN`, `TELEGRAM_WEBHOOK_SECRET`, `TELEGRAM_ADMIN_IDS` (comma-separated). |
 
 Bot messages (English):
 
