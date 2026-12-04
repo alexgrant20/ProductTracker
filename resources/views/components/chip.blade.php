@@ -10,8 +10,8 @@
 @endphp
 
 <{{ $tag }} {{ $attributes->class([
-    'inline-flex min-h-9 cursor-pointer items-center rounded-full text-sm font-extrabold focus-ring',
+    'inline-flex min-h-9 cursor-pointer items-center rounded-full text-sm font-medium focus-ring',
     'shrink-0 whitespace-nowrap px-3 py-1.5' => $tag !== 'label',
-    'bg-leaf text-ink' => $active,
+    'bg-sprout text-moss ring-1 ring-inset ring-leaf' => $active,
     'bg-surface text-muted ring-1 ring-inset ring-line' => ! $active,
 ])->merge($state) }}>{{ $slot }}</{{ $tag }}>

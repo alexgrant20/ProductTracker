@@ -31,7 +31,7 @@ new #[Title('Receipt')] class extends Component
     <x-page-header title="Receipt" class="print:hidden" />
     <div class="rounded-2xl bg-surface p-6 font-mono text-sm ring-1 ring-line print:shadow-none print:ring-0 print:text-black print:[&_*]:text-black">
         <div class="text-center">
-            <div class="text-lg font-bold">GraciaBakeHouse</div>
+            <div class="text-lg font-semibold">GraciaBakeHouse</div>
             <div class="text-xs text-muted">#{{ $sale->id }} · {{ $sale->sold_at->translatedFormat('d M Y H:i') }}</div>
             @if ($sale->customer)<div>{{ $sale->customer->name }}</div>@endif
             @if ($sale->note)<div class="text-xs text-muted">{{ $sale->note }}</div>@endif
@@ -50,7 +50,7 @@ new #[Title('Receipt')] class extends Component
             </div>
         @endforeach
         <div class="my-3 border-t border-dashed border-line print:border-black"></div>
-        <div class="flex justify-between text-base font-bold">
+        <div class="flex justify-between text-base font-semibold">
             <span>TOTAL</span><span>{{ idr($sale->total) }}</span>
         </div>
         @if ($sale->deposit > 0)

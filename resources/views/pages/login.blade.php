@@ -47,7 +47,7 @@ new #[Title('Sign in')] class extends Component
     <x-card padding="lg" class="w-full max-w-sm">
         <form wire:submit="login" class="space-y-4">
             <x-page-header title="GraciaBakeHouse" :date="false" />
-            <span class="grid size-12 place-items-center rounded-xl bg-leaf text-xl font-extrabold text-ink" aria-hidden="true">G</span>
+            <span class="grid size-12 place-items-center rounded-xl bg-sprout text-xl font-semibold text-moss" aria-hidden="true">G</span>
             <p class="text-sm text-muted">Sign in to record sales.</p>
             <x-input name="email" label="Email" wire:model="email" type="email" autocomplete="username" autofocus />
             <x-input name="password" label="Password" wire:model="password" type="password" autocomplete="current-password" />

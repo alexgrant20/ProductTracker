@@ -37,10 +37,6 @@
     @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-moss focus-visible:ring-offset-2;
 }
 
-@utility focus-ring-leaf {
-    @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-leaf;
-}
-
 @utility focus-within-ring {
     @apply focus-within:ring-2 focus-within:ring-moss;
 }

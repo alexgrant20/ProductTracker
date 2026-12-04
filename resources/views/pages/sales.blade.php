@@ -88,7 +88,7 @@ new #[Title('History')] class extends Component
         <div class="text-right">
             @if ($unpaid)<p class="text-xs text-muted">Total due</p>@endif
             <div class="text-xs text-muted">@if ($day) {{ $day->translatedFormat('l, d F Y') }} · @endif {{ $sales->count() }} {{ Str::plural('sale', $sales->count()) }}</div>
-            <div class="text-xl font-bold text-moss tabular-nums">{{ idr($sales->sum($unpaid ? 'balance_due' : 'total')) }}</div>
+            <div class="text-xl font-semibold text-moss tabular-nums">{{ idr($sales->sum($unpaid ? 'balance_due' : 'total')) }}</div>
         </div>
     </x-card>
 
@@ -101,7 +101,7 @@ new #[Title('History')] class extends Component
     <x-card padding="none" class="divide-y divide-line" wire:loading.class="opacity-50">
         @forelse ($sales as $sale)
             <div class="flex flex-wrap items-center gap-x-4 gap-y-1 p-4" wire:key="s-{{ $sale->id }}">
-                <div class="text-sm font-extrabold tabular-nums">{{ $sale->sold_at->format($unpaid ? 'd M H:i' : 'H:i') }}</div>
+                <div class="text-sm font-medium tabular-nums">{{ $sale->sold_at->format($unpaid ? 'd M H:i' : 'H:i') }}</div>
                 <div class="min-w-0 flex-1">
                     @foreach ($sale->items as $item)
                         <div class="break-words text-sm">{{ $item->product_name }} ×{{ $item->qty }}</div>
@@ -117,7 +117,7 @@ new #[Title('History')] class extends Component
                         {{ $sale->note }}
                     </div>
                 </div>
-                <div class="font-extrabold tabular-nums">{{ idr($sale->total) }}</div>
+                <div class="font-semibold tabular-nums">{{ idr($sale->total) }}</div>
                 <div class="flex flex-wrap gap-1">
                     @if ($sale->settled_at === null)
                         <x-button variant="primary" size="sm" wire:click="openSettlement({{ $sale->id }})">Settle</x-button>

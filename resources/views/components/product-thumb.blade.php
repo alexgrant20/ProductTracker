@@ -11,7 +11,7 @@
 @endphp
 
 <span {{ $attributes->class([
-    'grid shrink-0 place-items-center font-extrabold',
+    'grid shrink-0 place-items-center font-semibold',
     'size-[52px] rounded-[14px] text-xl' => $size === 'md',
     'size-[38px] rounded-[10px] text-sm' => $size === 'sm',
     'bg-wheat text-wheat-ink' => $tone === 'wheat',

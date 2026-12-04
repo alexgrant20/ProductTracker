@@ -159,7 +159,7 @@ new #[Title('Products')] class extends Component
             <div class="flex flex-wrap items-center gap-x-4 gap-y-2 p-4" wire:key="p-{{ $p->id }}">
                 <x-product-thumb :name="$p->name" :category="$p->category" size="sm" />
                 <div class="min-w-0 flex-1 basis-36">
-                    <div class="break-words font-extrabold [overflow-wrap:anywhere]">{{ $p->name }}</div>
+                    <div class="break-words font-semibold [overflow-wrap:anywhere]">{{ $p->name }}</div>
                     <div class="text-xs text-muted">{{ $p->category ?: 'Uncategorized' }}</div>
                 </div>
                 <div class="flex min-w-0 flex-wrap gap-1">
@@ -191,7 +191,7 @@ new #[Title('Products')] class extends Component
         <div class="sheet-backdrop sheet-overlay" wire:click.self="$set('showForm', false)">
             <form wire:submit="save" class="max-h-[90dvh] sheet-surface max-w-md overflow-y-auto sheet-form sheet-shadow md:rounded-2xl">
                 <div class="sheet-handle md:hidden" aria-hidden="true"></div>
-                <h2 class="text-lg font-extrabold">{{ $editId ? 'Edit product' : 'New product' }}</h2>
+                <h2 class="text-lg font-semibold">{{ $editId ? 'Edit product' : 'New product' }}</h2>
                 @foreach ([['name', 'Name', 'text'], ['category', 'Category', 'text']] as [$field, $label, $type])
                     <x-input :name="$field" :label="$label" :type="$type" wire:model="{{ $field }}" :min="$type === 'number' ? 0 : null"
                         :inputmode="$type === 'number' ? 'numeric' : null" :list="$field === 'category' ? 'categories' : null" />
@@ -235,7 +235,7 @@ new #[Title('Products')] class extends Component
         <div class="sheet-backdrop sheet-overlay" wire:click.self="$set('stockId', null)">
             <form wire:submit="addStock" class="sheet-surface max-w-sm sheet-form sheet-shadow md:rounded-2xl">
                 <div class="sheet-handle md:hidden" aria-hidden="true"></div>
-                <h2 class="text-lg font-extrabold">Add stock</h2>
+                <h2 class="text-lg font-semibold">Add stock</h2>
                 <p class="text-sm text-muted">{{ $stockProduct->label }} · current stock <b>{{ $stockProduct->stock }}</b></p>
                 <x-input name="addQty" type="number" wire:model="addQty" min="1" inputmode="numeric" placeholder="Quantity to add" autofocus />
                 <div class="dialog-actions">

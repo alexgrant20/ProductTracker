@@ -42,11 +42,11 @@ new #[Title('Customer')] class extends Component
         @elseif ($customer->phone)
             <p>{{ $customer->phone }}</p>
         @endif
-        <p class="font-extrabold">Total unpaid {{ idr($totalUnpaid) }}</p>
+        <p class="font-semibold">Total unpaid {{ idr($totalUnpaid) }}</p>
     </x-card>
 
     <x-card class="space-y-3">
-        <h2 class="font-extrabold">Open pre-orders</h2>
+        <h2 class="font-semibold">Open pre-orders</h2>
         @forelse ($openOrders as $order)
             <div class="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-2">
                 <div class="min-w-0 space-y-1">
@@ -62,7 +62,7 @@ new #[Title('Customer')] class extends Component
 
     @foreach (['Unpaid sales' => $unpaidSales, 'Recent sales' => $recentSales] as $heading => $sales)
         <x-card class="space-y-3" wire:key="{{ $heading }}">
-            <h2 class="font-extrabold">{{ $heading }}</h2>
+            <h2 class="font-semibold">{{ $heading }}</h2>
             @forelse ($sales as $sale)
                 <div class="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-2">
                     <p class="text-sm">{{ $sale->sold_at->format('d M Y H:i') }} · {{ idr($sale->total) }}

@@ -342,12 +342,12 @@ new #[Title('Cashier')] class extends Component
                         @class(['relative flex min-w-0 cursor-pointer items-center gap-3 rounded-2xl bg-surface p-3 text-left transition active:scale-95 focus-ring disabled:cursor-not-allowed disabled:opacity-50',
                                 'ring-2 ring-ink' => $qty, 'ring-1 ring-line' => ! $qty])>
                     @if ($qty)
-                        <span class="absolute -top-2 -right-1 min-w-6 rounded-full bg-ink px-1.5 py-0.5 text-center text-xs font-extrabold text-leaf tabular-nums">{{ $qty }}</span>
+                        <span class="absolute -top-2 -right-1 min-w-6 rounded-full bg-ink px-1.5 py-0.5 text-center text-xs font-semibold text-surface tabular-nums">{{ $qty }}</span>
                     @endif
                     <x-product-thumb :name="$product->name" :category="$product->category" />
                     <span class="min-w-0">
-                        <span class="block text-sm font-extrabold [overflow-wrap:anywhere]">{{ $product->name }}</span>
-                        <span class="block text-sm font-extrabold text-moss tabular-nums">{{ $minimumPrice !== $product->variants->max('price') ? 'from ' : '' }}{{ idr($minimumPrice) }}</span>
+                        <span class="block text-sm font-semibold [overflow-wrap:anywhere]">{{ $product->name }}</span>
+                        <span class="block text-sm font-medium text-ink tabular-nums">{{ $minimumPrice !== $product->variants->max('price') ? 'from ' : '' }}{{ idr($minimumPrice) }}</span>
                         <x-stock-badge :stock="$stock">{{ $stock ? 'Stock '.$stock : 'Out of stock' }}</x-stock-badge>
                     </span>
                 </button>
@@ -368,7 +368,7 @@ new #[Title('Cashier')] class extends Component
         x-bind:aria-modal="isDesktop ? null : 'true'" x-trap.inert.noscroll="trapActive">
         <div class="sheet-handle lg:hidden" aria-hidden="true"></div>
         <div class="flex items-center justify-between gap-2">
-            <h2 id="cart-title" class="font-extrabold">Current order</h2>
+            <h2 id="cart-title" class="font-semibold">Current order</h2>
             <x-button size="icon" variant="ghost" icon="close" aria-label="Close cart" x-on:click="open = false" class="lg:hidden" />
         </div>
         @error('cart') <x-card role="alert" tone="berry" padding="sm">{{ $message }}</x-card> @enderror
@@ -378,11 +378,11 @@ new #[Title('Cashier')] class extends Component
                 <div class="flex flex-wrap items-center gap-x-2 gap-y-1 py-2" wire:key="c-{{ $id }}">
                     <x-product-thumb :name="$inCart[$id]['product_name'] ?? 'Product (deleted)'" :category="$inCart[$id]['category'] ?? null" size="sm" />
                     <div class="min-w-0 flex-1 lg:basis-3/4">
-                        <div class="break-words text-sm font-extrabold [overflow-wrap:anywhere]">{{ $inCart[$id]['product_name'] ?? 'Product (deleted)' }}</div>
+                        <div class="break-words text-sm font-semibold [overflow-wrap:anywhere]">{{ $inCart[$id]['product_name'] ?? 'Product (deleted)' }}</div>
                         @if ($inCart[$id]['options'] ?? null)
                             <div class="break-words text-xs text-muted [overflow-wrap:anywhere]">{{ $inCart[$id]['options'] }}</div>
                         @endif
-                        <div class="text-xs font-extrabold text-muted tabular-nums">{{ idr(($inCart[$id]['price'] ?? 0) * $entry['qty']) }}</div>
+                        <div class="text-xs font-semibold text-muted tabular-nums">{{ idr(($inCart[$id]['price'] ?? 0) * $entry['qty']) }}</div>
                     </div>
                     <div class="ml-auto flex shrink-0 items-center gap-1">
                         <x-button size="step" icon="minus" wire:click="decrease('{{ $id }}')" aria-label="Decrease quantity" />
@@ -440,7 +440,7 @@ new #[Title('Cashier')] class extends Component
 
         <div class="flex items-center justify-between border-t border-line pt-3">
             <span class="text-muted">Total</span>
-            <span class="text-[26px] font-extrabold tabular-nums">{{ idr($total) }}</span>
+            <span class="text-2xl font-semibold tabular-nums">{{ idr($total) }}</span>
         </div>
         <x-button type="submit" variant="primary" class="w-full text-base" :disabled="! $cart" wire:loading.attr="disabled">
             <span wire:loading.remove wire:target="save">{{ $preOrderMode ? 'Save pre-order' : 'Pay '.idr($total) }}</span>
@@ -451,7 +451,7 @@ new #[Title('Cashier')] class extends Component
     @if ($cart)
         @php($itemCount = array_sum(array_column($cart, 'qty')))
         <button type="button" x-on:click="open = true" x-bind:aria-expanded="open" aria-controls="cart"
-                class="fixed inset-x-3.5 bottom-[calc(6rem+env(safe-area-inset-bottom))] z-10 flex cursor-pointer items-center justify-between gap-2 rounded-xl bg-leaf px-4 py-3 text-left text-sm font-extrabold text-ink tabular-nums focus-ring md:bottom-4 md:left-[92px] lg:hidden print:hidden">
+                class="fixed inset-x-3.5 bottom-[calc(6rem+env(safe-area-inset-bottom))] z-10 flex cursor-pointer items-center justify-between gap-2 rounded-xl bg-leaf px-4 py-3 text-left text-sm font-medium text-ink tabular-nums focus-ring md:bottom-4 md:left-[92px] lg:hidden print:hidden">
             <span>{{ $itemCount }} {{ Str::plural('item', $itemCount) }} · {{ idr($total) }}</span>
             <span>View cart</span>
         </button>

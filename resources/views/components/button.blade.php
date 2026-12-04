@@ -8,7 +8,7 @@
 @endphp
 
 <{{ $tag }} {{ $attributes->class([
-    'inline-flex shrink-0 cursor-pointer items-center gap-1.5 text-sm font-extrabold transition active:scale-95 focus-ring disabled:cursor-not-allowed disabled:opacity-50',
+    'inline-flex shrink-0 cursor-pointer items-center gap-1.5 text-sm font-medium transition active:scale-95 focus-ring disabled:cursor-not-allowed disabled:opacity-50',
     'justify-center' => $align === 'center',
     'justify-start' => $align === 'start',
     'rounded-full' => in_array($size, ['step', 'step-lg'], true),
@@ -17,7 +17,7 @@
     'min-h-9 px-3 py-1.5' => $size === 'sm',
     'size-10' => in_array($size, ['icon', 'step-lg'], true),
     'size-9' => in_array($size, ['icon-sm', 'step'], true),
-    'bg-ink text-leaf' => $variant === 'primary',
+    'bg-ink text-surface' => $variant === 'primary',
     'bg-surface ring-1 ring-line' => $variant === 'secondary',
     'text-ink' => $variant === 'secondary' && $tone === null,
     'text-muted' => $variant === 'ghost' && $tone === null,

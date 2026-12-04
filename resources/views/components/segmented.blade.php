@@ -5,8 +5,8 @@
         @php
             $selected = (string) $option === (string) $value;
             $classes = \Illuminate\Support\Arr::toCssClasses([
-                'flex min-h-9 flex-1 cursor-pointer items-center justify-center rounded-full px-3 py-1 text-xs font-extrabold whitespace-nowrap',
-                'bg-ink text-panel' => $selected,
+                'flex min-h-9 flex-1 cursor-pointer items-center justify-center rounded-full px-3 py-1 text-xs font-medium whitespace-nowrap',
+                'bg-surface text-ink shadow-sm' => $selected,
                 'text-muted' => ! $selected,
             ]);
         @endphp

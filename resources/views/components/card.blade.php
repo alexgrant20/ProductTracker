@@ -10,7 +10,7 @@
     'p-6' => $padding === 'lg',
 ]) }}>
     @if ($title)
-        <h2 class="mb-3 font-extrabold">{{ $title }}</h2>
+        <h2 class="mb-3 font-semibold">{{ $title }}</h2>
     @endif
     {{ $slot }}
 </div>

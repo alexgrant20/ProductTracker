@@ -1,3 +1,7 @@
 @props(['stock'])
 
-<x-pill :tone="$stock === 0 ? 'berry' : ($stock <= config('app.low_stock') ? 'wheat' : 'neutral')" {{ $attributes }}>{{ $slot }}</x-pill>
+@if ($stock > config('app.low_stock'))
+    <span {{ $attributes->class('text-xs text-muted tabular-nums') }}>{{ $slot }}</span>
+@else
+    <x-pill :tone="$stock === 0 ? 'berry' : 'wheat'" {{ $attributes }}>{{ $slot }}</x-pill>
+@endif

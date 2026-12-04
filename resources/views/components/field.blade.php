@@ -2,7 +2,7 @@
 
 @if ($label !== null)
     <label class="block min-w-0">
-        <span class="mb-1 block text-xs font-bold text-muted">{{ $label }}</span>
+        <span class="mb-1 block text-xs font-medium text-muted">{{ $label }}</span>
         {{ $slot }}
     </label>
 @else

@@ -1,7 +1,7 @@
 @props(['field', 'method', 'label' => 'Payment method'])
 
 <fieldset {{ $attributes->class('min-w-0 space-y-1') }}>
-    <legend class="text-sm font-extrabold">{{ $label }}</legend>
+    <legend class="text-sm font-medium">{{ $label }}</legend>
     <x-segmented :model="$field" :value="$method"
         :options="collect(\App\Enums\PaymentMethod::cases())->mapWithKeys(fn ($payment) => [$payment->value => $payment->label()])->all()" />
     @error($field) <p class="field-error">{{ $message }}</p> @enderror

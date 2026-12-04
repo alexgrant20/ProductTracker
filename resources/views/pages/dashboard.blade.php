@@ -107,9 +107,9 @@ new #[Title('Dashboard')] class extends Component
     </x-page-header>
 
     <section class="space-y-2">
-        <h2 class="text-sm font-extrabold">Right now</h2>
+        <h2 class="text-sm font-semibold">Right now</h2>
         <div class="grid gap-3 sm:grid-cols-[1.2fr_1fr_1fr]">
-            <x-stat label="Pickups today" :value="$pickupsToday.' orders'" icon="bag" tone="hero" :href="route('pre-orders', absolute: false)" />
+            <x-stat label="Pickups today" :value="$pickupsToday.' orders'" icon="bag" :href="route('pre-orders', absolute: false)" />
             <x-stat label="Deposits held" :value="idr($depositsHeld)" icon="wallet" tint="wheat" />
             <x-stat label="Unpaid" :value="idr($unpaid)" icon="clock" tint="sprout" :href="route('sales', ['unpaid' => 1], absolute: false)" />
         </div>
@@ -119,7 +119,7 @@ new #[Title('Dashboard')] class extends Component
         @foreach (['today' => 'Today', '7' => '7 days', '30' => '30 days', 'month' => 'This month'] as $key => $label)
             <x-chip wire:click="setPeriod('{{ $key }}')" :active="$period === (string) $key">{{ $label }}</x-chip>
         @endforeach
-        <div @class(['flex min-w-0 max-w-full items-center gap-1 rounded-full px-2 py-0.5 text-xs', 'bg-leaf' => $period === 'custom', 'bg-surface ring-1 ring-line' => $period !== 'custom'])>
+        <div @class(['flex min-w-0 max-w-full items-center gap-1 rounded-full px-2 py-0.5 text-xs', 'bg-sprout text-moss ring-1 ring-inset ring-leaf' => $period === 'custom', 'bg-surface ring-1 ring-line' => $period !== 'custom'])>
             <x-input type="date" wire:model.live="from" variant="date-chip" aria-label="Start date" />
             <span class="text-muted">–</span>
             <x-input type="date" wire:model.live="to" variant="date-chip" aria-label="End date" />
@@ -138,14 +138,14 @@ new #[Title('Dashboard')] class extends Component
                 ['Average per sale', idr($count ? $revenue / $count : 0), 'text-ink'],
             ] as [$label, $value, $color])
                 <div class="min-w-0 border-line p-4 [&:nth-child(2n)]:border-l [&:nth-child(n+3)]:border-t sm:[&:nth-child(n+2)]:border-l sm:[&:nth-child(n+3)]:border-t-0">
-                    <div class="text-xs font-bold text-muted">{{ $label }}</div>
-                    <div class="mt-1 text-lg font-extrabold tabular-nums [overflow-wrap:anywhere] xl:text-xl {{ $color }}">{{ $value }}</div>
+                    <div class="text-xs font-medium text-muted">{{ $label }}</div>
+                    <div class="mt-1 text-lg font-semibold tabular-nums [overflow-wrap:anywhere] xl:text-xl {{ $color }}">{{ $value }}</div>
                 </div>
             @endforeach
         </x-card>
 
         <div class="grid items-start gap-4 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
-            <x-card title="Daily revenue &amp; profit">
+            <x-card title="Daily revenue & profit">
                 <p class="mb-3 text-xs text-muted">Click a bar to see that day's sales</p>
                 <div class="h-64" x-data="salesChart" data-chart="{{ json_encode($chart) }}">
                     <canvas wire:ignore></canvas>
@@ -157,10 +157,10 @@ new #[Title('Dashboard')] class extends Component
                     <div class="divide-y divide-line">
                         @forelse ($top as $i => $row)
                             <div class="flex items-center gap-2 py-2 text-sm">
-                                <span class="grid size-7 shrink-0 place-items-center rounded-lg bg-sprout text-xs font-extrabold text-moss">{{ $i + 1 }}</span>
-                                <span class="min-w-0 flex-1 font-bold [overflow-wrap:anywhere]">{{ $row->product_name }}</span>
+                                <span class="grid size-7 shrink-0 place-items-center rounded-lg bg-sprout text-xs font-medium text-moss">{{ $i + 1 }}</span>
+                                <span class="min-w-0 flex-1 font-semibold [overflow-wrap:anywhere]">{{ $row->product_name }}</span>
                                 <span class="text-xs text-muted tabular-nums">× {{ $row->qty }}</span>
-                                <span class="text-right text-xs font-extrabold tabular-nums">{{ idr($row->revenue) }}</span>
+                                <span class="text-right text-xs font-semibold tabular-nums">{{ idr($row->revenue) }}</span>
                             </div>
                         @empty
                             <x-empty-state message="No sales in this period." />
@@ -169,11 +169,11 @@ new #[Title('Dashboard')] class extends Component
                 </x-card>
 
                 <x-card>
-                    <h2 class="font-extrabold">Low stock <span class="text-xs font-bold text-muted">(≤ {{ config('app.low_stock') }})</span></h2>
+                    <h2 class="font-semibold">Low stock <span class="text-xs font-medium text-muted">(≤ {{ config('app.low_stock') }})</span></h2>
                     <div class="divide-y divide-line">
                         @forelse ($lowStock as $product)
                             <div class="flex flex-wrap items-center gap-2 py-2 text-sm">
-                                <span class="min-w-0 flex-1 font-bold [overflow-wrap:anywhere]">{{ $product->label }}</span>
+                                <span class="min-w-0 flex-1 font-semibold [overflow-wrap:anywhere]">{{ $product->label }}</span>
                                 <x-stock-badge :stock="$product->stock">
                                     {{ $product->stock == 0 ? 'Out of stock' : 'Remaining '.$product->stock }}
                                 </x-stock-badge>

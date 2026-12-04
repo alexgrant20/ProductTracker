@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <meta name="theme-color" content="#1E2A1C">
+    <meta name="theme-color" content="#E9ECE4">
     <link rel="manifest" href="/manifest.webmanifest">
     <link rel="icon" href="/icon-192.png">
     <link rel="apple-touch-icon" href="/icon-192.png">
@@ -28,24 +28,24 @@
                 'href' => route($item['route'], absolute: false),
                 'wire:navigate' => true,
                 'aria-current' => $active ? 'page' : null,
-                'class' => $active ? 'bg-leaf text-ink' : 'text-panel',
+                'class' => $active ? 'bg-sprout text-moss' : 'text-muted hover:bg-canvas hover:text-ink',
             ]);
         }
     @endphp
 
-    <aside class="fixed inset-y-3.5 left-3.5 z-20 hidden w-16 flex-col items-center overflow-y-auto rounded-[18px] bg-ink p-2.5 md:flex print:hidden">
-        <div class="mb-4 grid size-10 shrink-0 place-items-center rounded-xl bg-leaf font-extrabold text-ink" aria-label="GraciaBakeHouse">G</div>
+    <aside class="fixed inset-y-3.5 left-3.5 z-20 hidden w-16 flex-col items-center overflow-y-auto rounded-[18px] bg-surface p-2.5 ring-1 ring-line md:flex print:hidden">
+        <div class="mb-4 grid size-10 shrink-0 place-items-center rounded-xl bg-sprout font-semibold text-moss" aria-label="GraciaBakeHouse">G</div>
         <nav class="flex flex-1 flex-col gap-1.5" aria-label="Main navigation">
             @foreach ($nav as $item)
                 <a aria-label="{{ $item['label'] }}" title="{{ $item['label'] }}"
-                   {{ $item['link']->class(['grid size-10 place-items-center whitespace-nowrap rounded-xl focus-ring-leaf focus-visible:ring-offset-2 focus-visible:ring-offset-ink', 'hover:bg-panel/10' => $item['link']->get('aria-current') === null]) }}>
+                   {{ $item['link']->class('grid size-10 place-items-center whitespace-nowrap rounded-xl focus-ring') }}>
                     <x-icon :name="$item['icon']" class="size-5" />
                 </a>
             @endforeach
         </nav>
         <form method="POST" action="{{ route('logout', absolute: false) }}" class="mt-3">
             @csrf
-            <button type="submit" aria-label="Sign out" title="Sign out" class="grid size-10 place-items-center rounded-xl text-panel hover:bg-panel/10 focus-ring-leaf">
+            <button type="submit" aria-label="Sign out" title="Sign out" class="grid size-10 place-items-center rounded-xl text-muted hover:bg-canvas hover:text-ink focus-ring">
                 <x-icon name="logout" class="size-5" />
             </button>
         </form>
@@ -57,15 +57,15 @@
 </main>
 
 @auth
-    <nav x-data="{ more: false }" aria-label="Main navigation" class="fixed inset-x-3 bottom-3 z-20 grid grid-cols-5 gap-1 rounded-[20px] bg-ink px-1.5 pt-1.5 pb-[env(safe-area-inset-bottom)] md:hidden print:hidden">
+    <nav x-data="{ more: false }" aria-label="Main navigation" class="fixed inset-x-3 bottom-3 z-20 grid grid-cols-5 gap-1 rounded-[20px] bg-surface px-1.5 pt-1.5 pb-[env(safe-area-inset-bottom)] shadow-sm ring-1 ring-line md:hidden print:hidden">
         @foreach (array_slice($nav, 0, 4) as $item)
-            <a {{ $item['link']->class('mb-1.5 flex flex-col items-center justify-center gap-1 rounded-xl py-2 text-xs font-extrabold focus-ring-leaf') }}>
+            <a {{ $item['link']->class('mb-1.5 flex flex-col items-center justify-center gap-1 rounded-xl py-2 text-xs font-medium focus-ring') }}>
                 <x-icon :name="$item['icon']" class="size-5" />
                 {{ $item['short'] }}
             </a>
         @endforeach
         <button type="button" x-on:click="more = true" :aria-expanded="more" aria-controls="mobile-more"
-                class="mb-1.5 flex cursor-pointer flex-col items-center justify-center gap-1 rounded-xl py-2 text-xs font-extrabold text-panel focus-ring-leaf">
+                class="mb-1.5 flex cursor-pointer flex-col items-center justify-center gap-1 rounded-xl py-2 text-xs font-medium text-muted focus-ring">
             <x-icon name="more" class="size-5" />
             More
         </button>

@@ -32,8 +32,8 @@ new #[Title('Order slip')] class extends Component
     <x-page-header title="Pre-order slip" class="print:hidden" />
     <div class="rounded-2xl bg-surface p-6 font-mono text-sm ring-1 ring-line print:shadow-none print:ring-0 print:text-black print:[&_*]:text-black">
         <header class="text-center">
-            <p class="text-lg font-bold">GraciaBakeHouse</p>
-            <h1 class="font-bold">Pre-order #{{ $preOrder->id }}</h1>
+            <p class="text-lg font-semibold">GraciaBakeHouse</p>
+            <h1 class="font-semibold">Pre-order #{{ $preOrder->id }}</h1>
             <p>{{ $status }}</p>
             <p>{{ $preOrder->customer->name }}</p>
             <p>Pickup {{ $pickup }}</p>
@@ -49,7 +49,7 @@ new #[Title('Order slip')] class extends Component
                 </div>
             @endforeach
         </div>
-        <div class="flex justify-between font-bold"><span>Total</span><span>{{ idr($preOrder->total) }}</span></div>
+        <div class="flex justify-between font-semibold"><span>Total</span><span>{{ idr($preOrder->total) }}</span></div>
         <div class="flex justify-between"><span>Deposit{{ $depositMethod }}</span><span>{{ idr($preOrder->deposit) }}</span></div>
         <div class="flex justify-between"><span>Balance due</span><span>{{ idr($preOrder->total - $preOrder->deposit) }}</span></div>
         @if ($preOrder->note) <p class="mt-3">{{ $preOrder->note }}</p> @endif

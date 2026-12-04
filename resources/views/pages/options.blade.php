@@ -132,7 +132,7 @@ new #[Title('Option groups')] class extends Component
         <div class="sheet-backdrop sheet-overlay" wire:click.self="$set('showForm', false)">
             <form wire:submit="save" class="max-h-[90dvh] sheet-surface max-w-md overflow-y-auto sheet-form sheet-shadow md:rounded-2xl">
                 <div class="sheet-handle md:hidden" aria-hidden="true"></div>
-                <h2 class="text-lg font-extrabold">{{ $editId ? 'Edit option group' : 'New option group' }}</h2>
+                <h2 class="text-lg font-semibold">{{ $editId ? 'Edit option group' : 'New option group' }}</h2>
                 <x-input label="Group name" wire:model="name" />
                 <fieldset class="space-y-2">
                     <legend class="font-semibold">Options</legend>
