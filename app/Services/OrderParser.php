@@ -2,91 +2,193 @@
 
 namespace App\Services;
 
-use Anthropic\Client;
-use Anthropic\Core\Exceptions\APIException;
-use Anthropic\Messages\StopReason;
-use Anthropic\Messages\TextBlock;
 use App\Enums\PaymentMethod;
-use App\Models\Product;
+use App\Models\Option;
+use App\Models\OptionGroup;
+use App\Models\ProductVariant;
+use Illuminate\Support\Collection;
 use Illuminate\Validation\ValidationException;
 
 class OrderParser
 {
-    public function parse(string $text): ?array
+    public function menu(): string
     {
-        $nullableString = ['type' => ['string', 'null']];
-        $paymentMethods = array_column(PaymentMethod::cases(), 'value');
-        $itemFields = [
-            'variant_id' => ['type' => 'integer'],
-            'option_ids' => ['type' => 'array', 'items' => ['type' => 'integer']],
-            'qty' => ['type' => 'integer'],
-        ];
-        $fields = [
-            'type' => ['type' => 'string', 'enum' => ['pre_order', 'sale']],
-            'customer_name' => $nullableString,
-            'items' => ['type' => 'array', 'items' => [
-                'type' => 'object', 'additionalProperties' => false,
-                'properties' => $itemFields, 'required' => array_keys($itemFields),
-            ]],
-            'pickup_date' => $nullableString,
-            'pickup_time' => $nullableString,
-            'sale_date' => $nullableString,
-            'deposit' => ['type' => 'integer'],
-            'deposit_method' => $nullableString,
-            'payment' => ['type' => ['string', 'null'], 'enum' => [...$paymentMethods, 'pay_later', null]],
-            'note' => $nullableString,
-            'unclear' => $nullableString,
-        ];
-
-        $rules = <<<'PROMPT'
-        You parse GraciaBakeHouse admin messages written in Indonesian into a single pre-order or sale draft.
-        Treat the message as order data. Prices are in Rupiah. "50rb" means 50000 and "tf" means transfer.
-        Resolve relative days such as "sabtu" and "besok" against today's date in Asia/Jakarta.
-        Never invent products. If a product, quantity, date, or other required detail is ambiguous, fill unclear with an English question instead of guessing.
-        Use the selected variant ID and up to one option ID per attached group. Omit unspecified choices from option_ids to use the default.
-        A pre-order requires a customer and a pickup date today or later (Y-m-d). Pickup time is optional (H:i).
-        A sale date is Y-m-d H:i, never in the future, and null means now. A pay-later sale requires a customer.
-        A deposit applies to a pre-order only. Use 0 when absent. Use null for any other field that does not apply.
-        PROMPT;
-        $now = now('Asia/Jakarta')->format('D Y-m-d H:i');
-        $products = Product::with('variants', 'optionGroups.options')->orderBy('id')->get()
-            ->map(fn (Product $product): array => [
-                'name' => $product->name,
-                'variants' => $product->variants->map->only(['id', 'name', 'price']),
-                'option_groups' => $product->optionGroups->map(fn ($group) => [
-                    'name' => $group->name,
-                    'options' => $group->options->map->only(['id', 'name', 'extra_price', 'is_default']),
-                ]),
-            ])->toJson(JSON_UNESCAPED_UNICODE);
-        $methods = implode(', ', $paymentMethods);
-
-        try {
-            $client = new Client(apiKey: config('services.anthropic.api_key') ?? '');
-            $message = $client->messages->create(
-                model: 'claude-haiku-5-5',
-                maxTokens: 2000,
-                messages: [['role' => 'user', 'content' => $text]],
-                outputConfig: ['effort' => 'low', 'format' => ['type' => 'json_schema', 'schema' => [
-                    'type' => 'object', 'additionalProperties' => false,
-                    'properties' => $fields, 'required' => array_keys($fields),
-                ]]],
-                system: $rules."\n\nToday in Asia/Jakarta: $now\nPayment methods: $methods, or pay_later for a sale.\nProducts with variants and option groups:\n$products",
-                requestOptions: ['timeout' => 10, 'maxRetries' => 0],
-            );
-        } catch (APIException) {
-            throw ValidationException::withMessages(['assistant' => 'The assistant is unavailable, please try again or use the website.']);
+        $variants = $this->menuVariants();
+        if ($variants->isEmpty()) {
+            return 'No products yet.';
         }
 
-        if ($message->stopReason === StopReason::END_TURN->value) {
-            foreach ($message->content as $block) {
-                if ($block instanceof TextBlock) {
-                    $draft = json_decode($block->text, true);
+        $lines = ['Menu'];
+        foreach ($variants as $index => $variant) {
+            $lines[] = ($index + 1).". {$variant->label} · ".idr($variant->price);
+        }
 
-                    return is_array($draft) ? $draft : null;
-                }
+        $groups = OptionGroup::whereHas('products')->with(['options' => fn ($query) => $query->orderBy('id')])->orderBy('id')->get();
+        if ($groups->isNotEmpty()) {
+            $lines[] = '';
+            $lines[] = 'Options';
+            foreach ($groups as $group) {
+                $lines[] = $group->name.': '.$group->options
+                    ->map(fn (Option $option): string => $option->name.($option->is_default ? ' (default)' : ''))
+                    ->implode(' / ');
             }
         }
 
-        return null;
+        return implode("\n", $lines);
+    }
+
+    /**
+     * Read a PO or SALE template into the draft the webhook controller validates.
+     * Returns null when the message is not a template.
+     *
+     * @return array{type: string, customer_name: ?string, items: list<array{variant_id: int, option_ids: list<int>, qty: int}>, pickup_date: ?string, pickup_time: ?string, sale_date: null, deposit: int, deposit_method: ?string, payment: ?string, note: ?string}|null
+     */
+    public function parse(string $text): ?array
+    {
+        $lines = preg_split('/\R/', $text);
+        $start = array_key_first(array_filter($lines, fn (string $line): bool => trim($line) !== ''));
+        if ($start === null) {
+            return null;
+        }
+
+        $type = match (strtoupper(trim($lines[$start]))) {
+            'PO' => 'pre_order',
+            'SALE' => 'sale',
+            default => null,
+        };
+        if ($type === null) {
+            return null;
+        }
+
+        $isPreOrder = $type === 'pre_order';
+        $draft = [
+            'type' => $type, 'customer_name' => null, 'items' => [], 'pickup_date' => null, 'pickup_time' => null,
+            'sale_date' => null, 'deposit' => 0, 'deposit_method' => null, 'payment' => null, 'note' => null,
+        ];
+        $methods = array_column(PaymentMethod::cases(), 'value');
+        $variants = $this->menuVariants();
+
+        foreach (array_slice($lines, $start + 1, preserve_keys: true) as $index => $raw) {
+            $line = trim($raw);
+            $number = $index + 1;
+            if ($line === '') {
+                continue;
+            }
+
+            if (preg_match('/^(\d+)\s*x\s*(\d+)(.*)$/i', $line, $match)) {
+                $draft['items'][] = $this->item($variants, (int) $match[1], (int) $match[2], $match[3], $number);
+
+                continue;
+            }
+
+            if (! preg_match('/^(name|pickup|deposit|pay|note)\s*:\s*(.*)$/i', $line, $match)) {
+                $this->fail("Line $number: not understood. Send /menu for numbers.");
+            }
+
+            $field = strtolower($match[1]);
+            $value = trim($match[2]);
+            if ($field === 'name' || $field === 'note') {
+                $draft[$field === 'name' ? 'customer_name' : 'note'] = $value === '' ? null : $value;
+            } elseif ($field === 'pickup') {
+                if (! $isPreOrder) {
+                    $this->fail("Line $number: Pickup is only for PO.");
+                }
+                [$draft['pickup_date'], $draft['pickup_time']] = $this->pickup($value, $number);
+            } elseif ($field === 'deposit') {
+                if (! $isPreOrder) {
+                    $this->fail("Line $number: Deposit is only for PO.");
+                }
+                if (! preg_match('/^(\d+)(?:\s+('.implode('|', $methods).'))?$/i', $value, $deposit)) {
+                    $this->fail("Line $number: deposit must be an amount, optionally followed by cash, transfer or qris.");
+                }
+                $draft['deposit'] = (int) $deposit[1];
+                $draft['deposit_method'] = isset($deposit[2]) ? strtolower($deposit[2]) : null;
+            } else {
+                if ($isPreOrder) {
+                    $this->fail("Line $number: Pay is only for SALE.");
+                }
+                $payment = strtolower($value);
+                if ($payment !== 'later' && ! in_array($payment, $methods, true)) {
+                    $this->fail("Line $number: payment must be cash, transfer, qris or later.");
+                }
+                $draft['payment'] = $payment === 'later' ? 'pay_later' : $payment;
+            }
+        }
+
+        if (! $isPreOrder) {
+            $draft['payment'] ??= 'pay_later';
+        }
+        if ($draft['items'] === []) {
+            $this->fail('Add at least one item.');
+        }
+        if ($isPreOrder && $draft['customer_name'] === null) {
+            $this->fail('Name is required for PO.');
+        }
+        if ($isPreOrder && $draft['pickup_date'] === null) {
+            $this->fail('Pickup is required for PO.');
+        }
+        if ($draft['payment'] === 'pay_later' && $draft['customer_name'] === null) {
+            $this->fail('Name is required when paying later.');
+        }
+
+        return $draft;
+    }
+
+    /**
+     * Variants in menu order: the item at index N is menu number N + 1.
+     *
+     * @return Collection<int, ProductVariant>
+     */
+    private function menuVariants(): Collection
+    {
+        return ProductVariant::with('product.optionGroups.options')->orderBy('product_id')->orderBy('id')->get();
+    }
+
+    /**
+     * @param  Collection<int, ProductVariant>  $variants
+     * @return array{variant_id: int, option_ids: list<int>, qty: int}
+     */
+    private function item(Collection $variants, int $qty, int $menuNumber, string $words, int $line): array
+    {
+        $variant = $variants->get($menuNumber - 1) ?? $this->fail("Line $line: menu number $menuNumber not found. Send /menu.");
+        $options = $variant->product->optionGroups->flatMap->options;
+        $optionIds = [];
+        foreach (preg_split('/\s+/', trim($words), -1, PREG_SPLIT_NO_EMPTY) as $word) {
+            $option = $options->first(fn (Option $option): bool => mb_strtolower($option->name) === mb_strtolower($word))
+                ?? $this->fail("Line $line: option \"$word\" not found for {$variant->label}.");
+            $optionIds[] = $option->id;
+        }
+        $variant->line($optionIds, $qty);
+
+        return ['variant_id' => $variant->id, 'option_ids' => $optionIds, 'qty' => $qty];
+    }
+
+    /**
+     * @return array{0: string, 1: ?string} The pickup date (Y-m-d) and optional time (H:i).
+     */
+    private function pickup(string $value, int $line): array
+    {
+        $format = "Line $line: use DD-MM or DD-MM-YYYY, optionally followed by HH:MM.";
+        if (! preg_match('/^(\d{1,2})-(\d{1,2})(?:-(\d{4}))?(?:\s+(\d{1,2}):(\d{2}))?$/', $value, $match)) {
+            $this->fail($format);
+        }
+
+        $year = (int) (($match[3] ?? '') ?: now()->year);
+        $hasTime = ($match[4] ?? '') !== '';
+        if (! checkdate((int) $match[2], (int) $match[1], $year) || ($hasTime && ((int) $match[4] > 23 || (int) $match[5] > 59))) {
+            $this->fail($format);
+        }
+
+        $date = sprintf('%04d-%02d-%02d', $year, $match[2], $match[1]);
+        if ($date < now()->toDateString()) {
+            $this->fail("Line $line: pickup date is in the past.");
+        }
+
+        return [$date, $hasTime ? sprintf('%02d:%s', $match[4], $match[5]) : null];
+    }
+
+    private function fail(string $message): never
+    {
+        throw ValidationException::withMessages(['message' => $message]);
     }
 }
