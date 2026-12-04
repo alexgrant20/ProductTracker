@@ -78,5 +78,6 @@ jobs:
           printf -v remote_env 'DEPLOY_PATH=%q PHP_BIN=%q' "$DEPLOY_PATH" "$PHP_BIN"
 
           "${ssh_command[@]}" "$target" "$remote_env bash -s -- pre" < .github/deploy/remote.sh
-          rsync -az --delete --filter="merge .github/deploy/rsync.filter" -e "$SSH" ./ "$target:$DEPLOY_PATH/"
+          tar -czf - --exclude-from=.github/deploy/tar.exclude . \
+            | "${ssh_command[@]}" "$target" "cat > $(printf %q "$DEPLOY_PATH/release.tar.gz")"
           "${ssh_command[@]}" "$target" "$remote_env bash -s -- post" < .github/deploy/remote.sh

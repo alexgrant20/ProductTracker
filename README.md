@@ -72,7 +72,7 @@ Generate a dedicated key locally.
 ssh-keygen -t ed25519 -f gracia_deploy -N ""
 ```
 
-Import `gracia_deploy.pub` in cPanel under **SSH Access → Manage SSH Keys**, then authorize it. Use the contents of `gracia_deploy` for the `SSH_PRIVATE_KEY` secret. Run `ssh-keyscan -p <port> <host>`, verify the host key fingerprint with the hosting provider, and use the verified output for `SSH_KNOWN_HOSTS`. Then connect once with `ssh -i gracia_deploy -p <port> <user>@<host> rsync --version`; the deploy needs `rsync` on the server, so ask the hosting provider if the command is not found.
+Import `gracia_deploy.pub` in cPanel under **SSH Access → Manage SSH Keys**, then authorize it. Use the contents of `gracia_deploy` for the `SSH_PRIVATE_KEY` secret. Run `ssh-keyscan -p <port> <host>`, verify the host key fingerprint with the hosting provider, and use the verified output for `SSH_KNOWN_HOSTS`. Then connect once with `ssh -i gracia_deploy -p <port> <user>@<host> tar --version`; the deploy uploads a `tar` archive and needs `tar` on the server.
 
 ### GitHub settings
 

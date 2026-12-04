@@ -10,25 +10,37 @@ fail() {
     exit 1
 }
 
-case_name=filter_rules
+case_name=release_swap
 src="$scratch/src"
 dest="$scratch/dest"
-mkdir -p "$src"/{app,tests,.git,node_modules,public/build,storage/logs}
-mkdir -p "$dest"/{public/build,storage/logs,storage/framework}
-printf 'ci\n' > "$src/.env"
-printf 'server\n' > "$dest/.env"
-touch "$src"/{app/a.php,tests/t.php,.git/HEAD,node_modules/m.js,public/hot,public/build/new.js,storage/logs/new.log}
-touch "$dest"/{stale.php,public/build/old.js,storage/logs/old.log,storage/framework/down}
+mkdir -p "$src"/{app,tests,.git,node_modules,public/build,storage/logs,vendor/pkg/tests}
+mkdir -p "$dest"/{app,public/build,storage/logs,storage/framework}
+printf 'ci
+' > "$src/.env"
+printf 'server
+' > "$dest/.env"
+touch "$src"/{app/a.php,tests/t.php,.git/HEAD,node_modules/m.js,public/hot,public/build/new.js,storage/logs/new.log,vendor/pkg/tests/keep.php}
+touch "$dest"/{app/stale.php,public/build/old.js,storage/logs/old.log,storage/framework/down}
 
-rsync -a --delete --filter="merge $deploy_dir/rsync.filter" "$src/" "$dest/" || fail 'rsync failed'
+tar -czf "$dest/release.tar.gz" --exclude-from="$deploy_dir/tar.exclude" -C "$src" . || fail 'tar failed'
+DEPLOY_PATH="$dest" PHP_BIN=true bash "$deploy_dir/remote.sh" post || fail 'post failed'
 [[ $(cat "$dest/.env") == server ]] || fail 'server .env changed'
-for path in storage/logs/old.log storage/framework/down app/a.php public/build/new.js; do
+for path in storage/logs/old.log storage/framework/down app/a.php public/build/new.js vendor/pkg/tests/keep.php; do
     [[ -f "$dest/$path" ]] || fail "expected $path to exist"
 done
-for path in storage/logs/new.log stale.php public/build/old.js tests .git node_modules public/hot; do
+for path in storage/logs/new.log app/stale.php public/build/old.js tests .git node_modules public/hot release.tar.gz; do
     [[ ! -e "$dest/$path" ]] || fail "expected $path to be absent"
 done
-printf 'PASS %s\n' "$case_name"
+printf 'PASS %s
+' "$case_name"
+
+case_name=post_missing_release
+status=0
+DEPLOY_PATH="$dest" PHP_BIN=true bash "$deploy_dir/remote.sh" post 2>"$scratch/post.stderr" || status=$?
+[[ $status == 1 ]] || fail "expected exit 1, got $status"
+[[ -f "$dest/app/a.php" ]] || fail 'post deleted files without a release'
+printf 'PASS %s
+' "$case_name"
 
 case_name=pre_missing_env
 missing_env="$scratch/missing-env"
