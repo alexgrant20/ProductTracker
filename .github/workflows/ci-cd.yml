@@ -28,3 +28,55 @@ jobs:
       - run: cp .env.example .env && php artisan key:generate
       - run: npm ci && npm run build
       - run: php artisan test --compact
+
+  deploy:
+    needs: test
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    environment: production
+    concurrency:
+      group: deploy-production
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.5'
+          extensions: mbstring, intl
+          coverage: none
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: composer install --no-dev --optimize-autoloader --no-interaction --prefer-dist
+      - run: npm ci && npm run build
+      - name: Configure SSH
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
+        run: |
+          umask 077
+          mkdir -p ~/.ssh
+          printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+      - name: Deploy to cPanel
+        shell: bash
+        env:
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_PORT: ${{ secrets.SSH_PORT }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+          DEPLOY_PATH: ${{ vars.DEPLOY_PATH }}
+          PHP_BIN: ${{ vars.PHP_BIN }}
+        run: |
+          : "${DEPLOY_PATH:?Set the DEPLOY_PATH repository variable}"
+          : "${PHP_BIN:?Set the PHP_BIN repository variable}"
+
+          SSH="ssh -i ~/.ssh/deploy_key -p $SSH_PORT -o BatchMode=yes -o StrictHostKeyChecking=yes -o GlobalKnownHostsFile=/dev/null"
+          read -r -a ssh_command <<< "$SSH"
+          target="$SSH_USER@$SSH_HOST"
+          printf -v remote_env 'DEPLOY_PATH=%q PHP_BIN=%q' "$DEPLOY_PATH" "$PHP_BIN"
+
+          "${ssh_command[@]}" "$target" "$remote_env bash -s -- pre" < .github/deploy/remote.sh
+          rsync -az --delete --filter="merge .github/deploy/rsync.filter" -e "$SSH" ./ "$target:$DEPLOY_PATH/"
+          "${ssh_command[@]}" "$target" "$remote_env bash -s -- post" < .github/deploy/remote.sh
