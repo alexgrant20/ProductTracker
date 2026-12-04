@@ -33,7 +33,7 @@ class TelegramWebhookTest extends TestCase
 
     private function parser(array $changes = [], bool $failed = false): void
     {
-        $this->instance(OrderParser::class, new class($failed ? null : array_replace(['type' => 'pre_order', 'customer_name' => 'Bu Sari', 'items' => [['variant_id' => $this->product->id, 'option_ids' => [], 'qty' => 2]], 'pickup_date' => today()->toDateString(), 'pickup_time' => '15:00', 'sale_date' => null, 'deposit' => 5000, 'deposit_method' => 'transfer', 'payment' => null, 'note' => null, 'unclear' => null], $changes)) extends OrderParser
+        $this->instance(OrderParser::class, new class($failed ? null : array_replace(['type' => 'pre_order', 'customer_name' => 'Bu Sari', 'items' => [['variant_id' => $this->product->id, 'option_ids' => [], 'qty' => 2]], 'pickup_date' => today()->toDateString(), 'pickup_time' => '15:00', 'sale_date' => null, 'deposit' => 5000, 'deposit_method' => 'transfer', 'payment' => null, 'note' => null], $changes)) extends OrderParser
         {
             public function __construct(private ?array $draft) {}
 
@@ -187,14 +187,52 @@ class TelegramWebhookTest extends TestCase
         $this->assertDatabaseCount('pre_orders', 0);
     }
 
-    public function test_unclear_and_failed_parses_ask_to_rephrase(): void
+    public function test_unrecognized_messages_get_the_template(): void
     {
-        $this->parser(['unclear' => 'How many?']);
-        $this->send('Roti');
-        $this->reply("I could not understand. Please rephrase.\nHow many?");
         $this->parser(failed: true);
         $this->send('Roti');
-        $this->reply('I could not understand. Please rephrase.');
+        $this->reply('Send an order in this format. Numbers come from /menu.
+
+PO
+Name: Bu Ani
+Pickup: 06-12 10:00
+2x 1 Low
+Deposit: 50000 transfer
+Note: optional
+
+SALE
+2x 3
+Pay: cash, transfer, qris or later');
+        $this->send('OK');
+        $this->reply('No draft to save.');
+    }
+
+    public function test_menu_lists_numbers_and_keeps_the_draft(): void
+    {
+        $this->parser();
+        $this->send('Dua roti');
+        $this->send('/menu');
+        $this->reply('Menu
+1. Bread · Rp 15,000');
+        $this->send('OK');
+        $this->assertDatabaseCount('pre_orders', 1);
+    }
+
+    public function test_template_order_end_to_end(): void
+    {
+        $this->send('SALE
+2x 1
+Pay: cash');
+        Http::assertSent(fn ($request) => str_contains($request['text'], 'Sale draft') && str_contains($request['text'], '2 × Bread'));
+        $this->send('OK');
+        $this->assertSame(30000, Sale::sole()->total);
+    }
+
+    public function test_template_errors_are_replied(): void
+    {
+        $this->send('SALE
+2x 9');
+        $this->reply('Line 2: menu number 9 not found. Send /menu.');
         $this->send('OK');
         $this->reply('No draft to save.');
     }

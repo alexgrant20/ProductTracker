@@ -60,6 +60,10 @@ class TelegramWebhookController extends Controller
     private function respond(string $key, string $text, OrderParser $parser): string
     {
         $command = strtoupper($text);
+        if ($command === '/MENU' || $command === '/START') {
+            return $parser->menu();
+        }
+
         $draft = Cache::get($key);
         if ($command === 'CANCEL') {
             Cache::forget($key);
@@ -96,8 +100,14 @@ class TelegramWebhookController extends Controller
         } else {
             Cache::forget($key);
             $draft = $parser->parse($text);
-            if ($draft === null || filled($draft['unclear'] ?? null)) {
-                return 'I could not understand. Please rephrase.'.(isset($draft['unclear']) ? "\n".$draft['unclear'] : '');
+            if ($draft === null) {
+                return implode("\n", [
+                    'Send an order in this format. Numbers come from /menu.',
+                    '',
+                    'PO', 'Name: Bu Ani', 'Pickup: 06-12 10:00', '2x 1 Low', 'Deposit: 50000 transfer', 'Note: optional',
+                    '',
+                    'SALE', '2x 3', 'Pay: cash, transfer, qris or later',
+                ]);
             }
 
             $draft = $this->prepare($draft);
