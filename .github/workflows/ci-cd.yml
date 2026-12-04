@@ -72,7 +72,7 @@ jobs:
           : "${DEPLOY_PATH:?Set the DEPLOY_PATH repository variable}"
           : "${PHP_BIN:?Set the PHP_BIN repository variable}"
 
-          SSH="ssh -i ~/.ssh/deploy_key -p $SSH_PORT -o BatchMode=yes -o StrictHostKeyChecking=yes -o GlobalKnownHostsFile=/dev/null"
+          SSH="ssh -i $HOME/.ssh/deploy_key -p $SSH_PORT -o BatchMode=yes -o StrictHostKeyChecking=yes -o GlobalKnownHostsFile=/dev/null"
           read -r -a ssh_command <<< "$SSH"
           target="$SSH_USER@$SSH_HOST"
           printf -v remote_env 'DEPLOY_PATH=%q PHP_BIN=%q' "$DEPLOY_PATH" "$PHP_BIN"
