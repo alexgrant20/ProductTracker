@@ -36,6 +36,76 @@ Open http://localhost:8000 and sign in with the configured admin credentials. Th
 Use HTTPS or localhost to install the app. Run `npm run build` after CSS or JavaScript changes. Increment the `CACHE` version when changing the service worker.
 
 
+## Deploy (GitHub Actions → cPanel)
+
+### One-time server setup
+
+1. In cPanel, create a MySQL database and user. Grant the user all privileges on that database.
+2. Set the domain's document root to `<DEPLOY_PATH>/public`. Select PHP 8.5 in MultiPHP Manager. Make sure the web and CLI builds provide PDO MySQL, Mbstring, Intl, and Laravel's required extensions (Ctype, cURL, DOM, Fileinfo, Filter, Hash, OpenSSL, PCRE, PDO, Session, Tokenizer, and XML).
+3. Create the application directory and save a production `.env` there, one level above `public`. Generate a fresh key locally with `php artisan key:generate --show` and paste it into `APP_KEY`. Use the full cPanel database and user names.
+
+   ```dotenv
+   APP_NAME=GraciaBakeHouse
+   APP_ENV=production
+   APP_KEY=
+   APP_DEBUG=false
+   APP_URL=https://shop.example.com
+   APP_MAINTENANCE_DRIVER=file
+   LOG_LEVEL=error
+   SESSION_SECURE_COOKIE=true
+
+   DB_CONNECTION=mysql
+   DB_HOST=localhost
+   DB_PORT=3306
+   DB_DATABASE=account_graciabakehouse
+   DB_USERNAME=account_gracia
+   DB_PASSWORD="replace-with-the-database-password"
+   ```
+
+4. Run AutoSSL for the domain and enable Force HTTPS Redirect in cPanel.
+
+### Deploy key
+
+Generate a dedicated key locally.
+
+```bash
+ssh-keygen -t ed25519 -f gracia_deploy -N ""
+```
+
+Import `gracia_deploy.pub` in cPanel under **SSH Access → Manage SSH Keys**, then authorize it. Use the contents of `gracia_deploy` for the `SSH_PRIVATE_KEY` secret. Run `ssh-keyscan -p <port> <host>`, verify the host key fingerprint with the hosting provider, and use the verified output for `SSH_KNOWN_HOSTS`. Then connect once with `ssh -i gracia_deploy -p <port> <user>@<host> rsync --version`; the deploy needs `rsync` on the server, so ask the hosting provider if the command is not found.
+
+### GitHub settings
+
+Under **Settings → Secrets and variables → Actions**, add these repository secrets and variables. Under **Settings → Environments**, create the `production` environment.
+
+| Type | Name | Example |
+|------|------|---------|
+| Secret | `SSH_HOST` | `ssh.example.com` |
+| Secret | `SSH_PORT` | `2222` |
+| Secret | `SSH_USER` | `account` |
+| Secret | `SSH_PRIVATE_KEY` | Full contents of `gracia_deploy`, including the header and footer |
+| Secret | `SSH_KNOWN_HOSTS` | Verified `ssh-keyscan` output for `[ssh.example.com]:2222` |
+| Variable | `DEPLOY_PATH` | `/home/account/graciabakehouse` |
+| Variable | `PHP_BIN` | `/opt/cpanel/ea-php85/root/usr/bin/php` |
+
+### After the first successful deploy
+
+Connect over SSH, change to `DEPLOY_PATH`, and start Tinker with `"$PHP_BIN" artisan tinker`. Use the PHP 8.5 CLI path you set in GitHub for `PHP_BIN`. Replace the example email and password before running this command inside Tinker.
+
+```php
+\App\Models\User::forceCreate([
+    'name' => 'Admin',
+    'email' => 'admin@example.com',
+    'password' => 'replace-with-a-unique-password',
+]);
+```
+
+**Never run `php artisan db:seed` or `php artisan migrate --seed` in production.** The seeder can add demo data to an empty catalog.
+
+### Day-to-day deploys
+
+A push to `main` deploys after the tests pass. You can also run **CI/CD** manually from `main`. Expect the maintenance page to appear for about 5–15 seconds during an update. If a deploy fails after maintenance mode starts, fix the failure and push again. If the deployed code and database are ready to serve traffic, you can restore service over SSH by running `"$PHP_BIN" artisan up` from `DEPLOY_PATH`.
+
 ## Telegram bot setup
 
 1. Create a bot with [@BotFather](https://t.me/BotFather) and set the token as `TELEGRAM_BOT_TOKEN`.
