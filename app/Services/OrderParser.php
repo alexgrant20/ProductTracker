@@ -103,6 +103,9 @@ class OrderParser
                 }
                 $draft['deposit'] = (int) $deposit[1];
                 $draft['deposit_method'] = isset($deposit[2]) ? strtolower($deposit[2]) : null;
+                if ($draft['deposit'] > 0 && $draft['deposit_method'] === null) {
+                    $this->fail("Line $number: add cash, transfer or qris after the deposit amount.");
+                }
             } else {
                 if ($isPreOrder) {
                     $this->fail("Line $number: Pay is only for SALE.");
@@ -151,12 +154,26 @@ class OrderParser
     private function item(Collection $variants, int $qty, int $menuNumber, string $words, int $line): array
     {
         $variant = $variants->get($menuNumber - 1) ?? $this->fail("Line $line: menu number $menuNumber not found. Send /menu.");
-        $options = $variant->product->optionGroups->flatMap->options;
+        $names = $variant->product->optionGroups->flatMap->options
+            ->map(fn (Option $option): array => [$option, mb_strtolower(preg_replace('/\s+/', ' ', trim($option->name)))]);
+        $words = preg_split('/\s+/', trim($words), -1, PREG_SPLIT_NO_EMPTY);
         $optionIds = [];
-        foreach (preg_split('/\s+/', trim($words), -1, PREG_SPLIT_NO_EMPTY) as $word) {
-            $option = $options->first(fn (Option $option): bool => mb_strtolower($option->name) === mb_strtolower($word))
-                ?? $this->fail("Line $line: option \"$word\" not found for {$variant->label}.");
-            $optionIds[] = $option->id;
+        while ($words !== []) {
+            // Match the longest option name the next words spell, so "Extra ice" wins over "Extra".
+            $rest = mb_strtolower(implode(' ', $words));
+            $matches = $names->filter(fn (array $pair): bool => $rest === $pair[1] || str_starts_with($rest, $pair[1].' '));
+            $length = $matches->max(fn (array $pair): int => mb_strlen($pair[1]));
+            $matches = $matches->filter(fn (array $pair): bool => mb_strlen($pair[1]) === $length);
+            if ($matches->isEmpty()) {
+                $this->fail("Line $line: option \"$words[0]\" not found for {$variant->label}.");
+            }
+
+            $wordCount = substr_count($matches->first()[1], ' ') + 1;
+            if ($matches->count() > 1) {
+                $this->fail("Line $line: option \"".implode(' ', array_slice($words, 0, $wordCount)).'" is in several groups.');
+            }
+            $optionIds[] = $matches->first()[0]->id;
+            $words = array_slice($words, $wordCount);
         }
         $variant->line($optionIds, $qty);
 

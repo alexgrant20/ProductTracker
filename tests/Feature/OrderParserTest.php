@@ -113,6 +113,24 @@ class OrderParserTest extends TestCase
         $this->assertSame(0, $draft['deposit']);
     }
 
+    public function test_option_names_can_have_several_words_and_must_be_unambiguous(): void
+    {
+        $ice = OptionGroup::create(['name' => 'Ice']);
+        $ice->options()->create(['name' => 'No']);
+        $ice->options()->create(['name' => 'Normal', 'is_default' => true]);
+        $extra = $ice->options()->create(['name' => 'Extra ice']);
+        $this->coffeeLarge->product->optionGroups()->attach($ice);
+
+        $this->assertSame([$this->low->id, $extra->id], $this->parse("SALE\n2x 1 Low extra  ICE\nPay: cash")['items'][0]['option_ids']);
+
+        try {
+            $this->parse("SALE\n2x 1 No\nPay: cash");
+            $this->fail('Expected a validation error.');
+        } catch (ValidationException $exception) {
+            $this->assertSame('Line 2: option "No" is in several groups.', collect($exception->errors())->flatten()->first());
+        }
+    }
+
     public function test_returns_null_for_other_messages(): void
     {
         $this->assertNull($this->parse('halo'));
@@ -140,6 +158,7 @@ class OrderParserTest extends TestCase
             'impossible date' => ["PO\nName: A\nPickup: 31-02\n1x 3", 'Line 3: use DD-MM or DD-MM-YYYY, optionally followed by HH:MM.'],
             'past date' => ["PO\nName: A\nPickup: 03-12\n1x 3", 'Line 3: pickup date is in the past.'],
             'bad deposit' => ["PO\nName: A\nPickup: 06-12\n1x 3\nDeposit: 50rb", 'Line 5: deposit must be an amount, optionally followed by cash, transfer or qris.'],
+            'deposit without method' => ["PO\nName: A\nPickup: 06-12\n1x 3\nDeposit: 5000", 'Line 5: add cash, transfer or qris after the deposit amount.'],
             'bad payment' => ["SALE\n1x 3\nPay: card", 'Line 3: payment must be cash, transfer, qris or later.'],
             'deposit on sale' => ["SALE\n1x 3\nDeposit: 1000", 'Line 3: Deposit is only for PO.'],
             'pay on pre-order' => ["PO\nName: A\nPickup: 06-12\n1x 3\nPay: cash", 'Line 5: Pay is only for SALE.'],
